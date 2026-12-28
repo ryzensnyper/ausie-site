@@ -1,22 +1,37 @@
 <!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en-AU" data-theme="phosphor">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AU/SIE — Australian Super Intelligence Education</title>
-    <meta name="description" content="AU/SIE turns retired computers and older GPUs into private, offline-capable local-AI machines, and teaches people in South Australia to use AI and SI as effective tools. Pre-launch in Adelaide.">
-    <meta name="theme-color" content="#020308">
+    <script>
+      (function () {
+        var ok = { phosphor: 1, orbit: 1, copper: 1, obsidian: 1 };
+        var theme = "phosphor";
+        try {
+          var q = new URLSearchParams(location.search).get("theme");
+          var stored = localStorage.getItem("ausie_theme");
+          if (ok[q]) theme = q;
+          else if (ok[stored]) theme = stored;
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+    <title>AU/SIE — Old Silicon. New Intelligence.</title>
+    <meta name="description" content="AU/SIE rescues &quot;obsolete&quot; iPhones, iPads, Fire Sticks, and retired PCs — turning locked-down hardware into open Linux and local AI/SI machines. Built in public in Adelaide, South Australia.">
+    <meta name="theme-color" content="#040706">
     <link rel="canonical" href="https://ausie.org/">
     <meta property="og:url" content="https://ausie.org/">
-    <meta property="og:title" content="AU/SIE">
-    <meta property="og:description" content="Australian Super Intelligence Education. Retired computers and older GPUs, turned into private local-AI machines. Pre-launch in Adelaide.">
+    <meta property="og:title" content="AU/SIE — Old Silicon. New Intelligence.">
+    <meta property="og:description" content="AU/SIE rescues &quot;obsolete&quot; iPhones, iPads, Fire Sticks, and retired PCs — turning locked-down hardware into open Linux and local AI/SI machines. Built in public in Adelaide, South Australia.">
     <meta property="og:image" content="https://ausie.org/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AU/SIE — Old Silicon. New Intelligence.">
+    <meta name="twitter:description" content="AU/SIE rescues &quot;obsolete&quot; iPhones, iPads, Fire Sticks, and retired PCs — turning locked-down hardware into open Linux and local AI/SI machines. Built in public in Adelaide, South Australia.">
     <meta name="twitter:image" content="https://ausie.org/og.jpg">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" id="favicon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
@@ -27,18 +42,41 @@
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="brand" href="#top" aria-label="AU/SIE home">
-          <canvas class="brand-logo ascii-logo" data-logo="header" aria-hidden="true"></canvas>
-          <span class="brand-text">
-            <span class="brand-name">AU/SIE</span>
-            <span class="brand-sub">Australian Super Intelligence Education</span>
+          <span class="brand-obsidian">
+            <canvas class="brand-logo ascii-logo" data-logo="header" aria-hidden="true"></canvas>
+            <span class="brand-text">
+              <span class="brand-name">AU/SIE</span>
+              <span class="brand-sub">Australian Super Intelligence Education</span>
+            </span>
           </span>
+          <span class="brand-theme-logo" id="header-theme-logo" aria-hidden="true"></span>
         </a>
         <nav class="site-nav" aria-label="Primary">
-          <a href="#loop">How it works</a>
+          <a href="#builds">Builds</a>
+          <a href="#family">Family lab</a>
+          <a href="#lab">SA SI/AI Lab</a>
           <a href="#tracks">Tracks</a>
-          <a href="#open-source">Open source</a>
           <a href="#involved">Get involved</a>
+          <a href="#contact">Contact</a>
         </nav>
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button type="button" data-theme-set="phosphor" aria-pressed="true" aria-label="Phosphor Storm" title="Phosphor Storm">
+            <span class="theme-swatch theme-swatch-phosphor" aria-hidden="true"></span>
+            <span class="theme-label">Phosphor</span>
+          </button>
+          <button type="button" data-theme-set="orbit" aria-pressed="false" aria-label="Edge Orbit" title="Edge Orbit">
+            <span class="theme-swatch theme-swatch-orbit" aria-hidden="true"></span>
+            <span class="theme-label">Orbit</span>
+          </button>
+          <button type="button" data-theme-set="copper" aria-pressed="false" aria-label="Copper Revival" title="Copper Revival">
+            <span class="theme-swatch theme-swatch-copper" aria-hidden="true"></span>
+            <span class="theme-label">Copper</span>
+          </button>
+          <button type="button" data-theme-set="obsidian" aria-pressed="false" aria-label="Obsidian ASCII" title="Obsidian ASCII">
+            <span class="theme-swatch theme-swatch-obsidian" aria-hidden="true"></span>
+            <span class="theme-label">ASCII</span>
+          </button>
+        </div>
         <a class="header-cta" href="mailto:hello@ausie.org">Contact</a>
       </div>
     </header>
@@ -48,50 +86,46 @@
         <div class="wrap hero-grid">
           <div class="hero-copy">
             <div class="hero-logo" tabindex="0">
-              <canvas class="ascii-logo" data-logo="hero" role="img" aria-label="AU/SIE ASCII Australia and Tasmania mark"></canvas>
-              <p class="ascii-wordmark" aria-hidden="true">AU<span>/</span>SIE</p>
+              <div class="hero-obsidian">
+                <canvas class="ascii-logo" data-logo="hero" role="img" aria-label="AU/SIE ASCII Australia and Tasmania mark"></canvas>
+                <p class="ascii-wordmark" aria-hidden="true">AU<span>/</span>SIE</p>
+              </div>
+              <div class="hero-theme-logo" id="hero-theme-logo" role="img" aria-label="AU/SIE theme mark"></div>
             </div>
             <p class="kicker">
               <span>Adelaide, South Australia</span>
               <span class="kicker-sep" aria-hidden="true">·</span>
-              <span>Pre-launch / In formation</span>
+              <span>Building in public</span>
             </p>
-            <h1 id="hero-title">Retired machines. Local models. Practical teaching.</h1>
+            <h1 id="hero-title">Old silicon isn't dead. It's just locked up.</h1>
             <p class="lede">
-              AU/SIE — Australian Super Intelligence Education — turns retired corporate and government computers and older GPUs into private, offline-capable local-AI machines, and teaches people to use AI and SI as effective tools.
+              AU/SIE — Australian Super Intelligence Education — turns "obsolete" phones, tablets, streaming sticks, and retired PCs back into fast, open Linux and local AI/SI machines. We're building ausie.org to teach anyone how to do the same, and laying the groundwork for a hands-on local SI/AI lab in South Australia powered by rescued tech.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="mailto:hello@ausie.org?subject=Hardware%20donation">Offer hardware</a>
-              <a class="btn btn-ghost" href="#loop">See the loop</a>
+              <a class="btn btn-primary" href="#builds">See what we're reviving</a>
+              <a class="btn btn-ghost" href="#involved">Offer hardware</a>
             </div>
-            <p class="hero-note">
-              No machines have been delivered yet. This site describes the work as it is being formed, not a finished programme.
-            </p>
           </div>
 
-          <aside class="spec-card" aria-label="Intended machine profile">
-            <p class="spec-label">Intended machine profile</p>
-            <h2 class="spec-title">A private local-AI workstation</h2>
+          <aside class="spec-card" aria-label="On the bench right now">
+            <p class="spec-label">On the bench right now</p>
+            <h2 class="spec-title">Hardware coming back to life</h2>
             <dl class="spec-list">
               <div>
-                <dt>Hardware</dt>
-                <dd>Donated or surplus workstations and legacy GPUs</dd>
+                <dt>iPhone &amp; iPad Linux</dt>
+                <dd>Custom touch and GPU drivers bringing real Linux (<a href="https://github.com/ryzensnyper/iPhOmarchy" rel="noopener noreferrer">iPhOmarchy</a>) to older Apple hardware, built in collaboration with <a href="https://x.com/OrchardLinux" rel="noopener noreferrer">@OrchardLinux</a>.</dd>
               </div>
               <div>
-                <dt>Preparation</dt>
-                <dd>Wipe to a documented sanitisation standard, test, then image</dd>
+                <dt>Fire TV Stick HD (Vega OS)</dt>
+                <dd>Bringing up an 8 GB Wi-Fi 6 Fire Stick kept offline since day one to break out of Amazon's locked-down Vega OS.</dd>
               </div>
               <div>
-                <dt>System</dt>
-                <dd>Lean Linux with open-weight local models, such as llama.cpp</dd>
+                <dt>Local AI Workstations</dt>
+                <dd>Turning retired PCs and older GPUs into private, offline-capable AI/SI machines for families and learners.</dd>
               </div>
               <div>
-                <dt>Use</dt>
-                <dd>Private and offline-capable, paired with starter lessons</dd>
-              </div>
-              <div>
-                <dt>Recipients</dt>
-                <dd>Homeschooling families, youth learners, community groups, small businesses</dd>
+                <dt>Homeschool Lab</dt>
+                <dd>Building games, 3D worlds, and creative projects at home alongside my homeschooling family.</dd>
               </div>
             </dl>
           </aside>
@@ -101,49 +135,100 @@
       <section class="section why" aria-labelledby="why-title">
         <div class="wrap why-grid">
           <div>
-            <p class="section-kicker">Why this exists</p>
-            <h2 id="why-title">Useful hardware is being retired while capable local AI can already run on it.</h2>
+            <p class="section-kicker">The problem with "obsolete"</p>
+            <h2 id="why-title">Big Tech calls it e-waste. We call it a Linux box.</h2>
           </div>
           <div class="why-copy">
             <p>
-              Organisations, councils, universities, and businesses replace working computers and GPUs on a cycle. Many of those machines still have years of useful life. At the same time, open-weight models can run locally, without sending a family’s lessons, a learner’s work, or a small business’s files to a remote service.
-            </p>
-            <p>
-              AU/SIE is being formed to close that gap in South Australia: recover the hardware, prepare it carefully, and put it to work with teaching that treats AI and SI as tools people can understand and direct.
+              Every year, millions of capable iPhones, iPads, streaming sticks, and office workstations get pushed into drawers or landfill — not because the silicon died, but because a vendor stopped shipping updates or locked the bootloader. At the same time, open-source Linux and local AI/SI agents have never been more capable. AU/SIE exists to connect the two: free the hardware, revive it with open software, and teach everyday people and families how to build with AI as a tool they control.
             </p>
           </div>
         </div>
       </section>
 
-      <section class="section loop" id="loop" aria-labelledby="loop-title">
+      <section class="section builds" id="builds" aria-labelledby="builds-title">
         <div class="wrap">
           <div class="section-head">
-            <p class="section-kicker">How it works</p>
-            <h2 id="loop-title">The loop</h2>
-            <p class="section-intro">Reclaim, sanitise, image, teach — from surplus hardware to a machine someone can actually use.</p>
+            <p class="section-kicker">Active builds</p>
+            <h2 id="builds-title">What's coming back to life right now.</h2>
           </div>
           <ol class="loop-list pipeline">
             <li>
               <span class="step-num" aria-hidden="true">01</span>
-              <h3>Reclaim</h3>
-              <p>Collect donated or surplus workstations and legacy GPUs from organisations, councils, universities, and businesses.</p>
+              <h3>iPhone &amp; iPad Revival</h3>
+              <p>
+                Working alongside the crew at <a href="https://x.com/OrchardLinux" rel="noopener noreferrer">@OrchardLinux</a>, we're bringing real, usable Linux to older Apple devices. On a 2017 iPhone 8 Plus running <a href="https://github.com/ryzensnyper/iPhOmarchy" rel="noopener noreferrer">iPhOmarchy</a>, custom touch and GPU drivers already power native desktop browsing (Ladybird), Taptic/home feedback, and tuned battery life — proving old Apple silicon still has years of life left.
+              </p>
             </li>
             <li>
               <span class="step-num" aria-hidden="true">02</span>
-              <h3>Sanitise</h3>
-              <p>Wipe to a documented sanitisation standard, then test.</p>
+              <h3>Amazon Fire TV Stick HD (Vega OS)</h3>
+              <p>
+                Currently bringing up a locked-down 8 GB Wi-Fi 6 Fire TV Stick HD running Amazon's new Vega OS — kept completely offline since unboxing so forced setup updates can't close off root. The goal: turn cheap, locked streaming sticks (and Fire Tablets next) into tiny, open Linux and local AI agent terminals.
+              </p>
             </li>
             <li>
               <span class="step-num" aria-hidden="true">03</span>
-              <h3>Image</h3>
-              <p>Image with a lean Linux system and open-weight local models (for example llama.cpp).</p>
+              <h3>Retired PCs &amp; Legacy GPUs</h3>
+              <p>
+                Reclaiming surplus computers and older GPUs, wiping them cleanly, and imaging them with lean Linux and open-weight local models — private, offline-capable workstations with zero cloud subscriptions.
+              </p>
             </li>
             <li>
               <span class="step-num" aria-hidden="true">04</span>
-              <h3>Teach</h3>
-              <p>Deliver private, offline-capable machines paired with practical starter lessons for homeschooling families, youth learners, community groups, and small businesses.</p>
+              <h3>Open Hardware &amp; Microcontrollers</h3>
+              <p>
+                Expanding into cheap open hardware like ESP32 nodes wired into local Linux AI rigs — showing what's possible when you build instead of rent.
+              </p>
             </li>
           </ol>
+        </div>
+      </section>
+
+      <section class="section family" id="family" aria-labelledby="family-title">
+        <div class="wrap family-grid">
+          <div>
+            <p class="section-kicker">Real-world lab</p>
+            <h2 id="family-title">Built and tested with my homeschooling family.</h2>
+            <p>
+              AU/SIE isn't theory on a whiteboard — it's tested at our kitchen table. Alongside my homeschooling family, we're using local Linux machines and AI/SI tools to build real things together:
+            </p>
+          </div>
+          <ul class="family-list">
+            <li>
+              <h3>Current projects</h3>
+              <p>Hands-on indie game development (custom worlds, skyboxes, physics, and interactive mechanics), 3D modelling, and learning how hardware and software actually work under the hood.</p>
+            </li>
+            <li>
+              <h3>What's next</h3>
+              <p>Turning revived phones, tablets, and sticks into dedicated family learning rigs, short animated movies, and open starter guides any homeschooling family or youth learner can follow privately and offline.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section lab" id="lab" aria-labelledby="lab-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="section-kicker">Teaching &amp; community lab</p>
+            <h2 id="lab-title">Learn how to free your own hardware — online and in person.</h2>
+          </div>
+          <ul class="lab-grid">
+            <li>
+              <p class="spec-label">Open guides</p>
+              <h3>Open guides on ausie.org</h3>
+              <p>
+                We're building ausie.org into an open, plain-English playbook so everyday people, students, and builders can learn how to rescue old devices, install Linux, write drivers, and run local AI/SI agents themselves — no gatekeeping, no cloud lock-in.
+              </p>
+            </li>
+            <li>
+              <p class="spec-label">South Australia</p>
+              <h3>A local SI/AI lab in South Australia</h3>
+              <p>
+                The longer-term mission is a real, physical community SI/AI lab right here in South Australia built out of old, obsoleted hardware — a workshop where families, youth learners, and tinkerers can walk in, tear down retired gear, bring it back to life with open-source Linux, and learn to build with local Super Intelligence and AI hands-on.
+              </p>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -151,90 +236,55 @@
         <div class="wrap">
           <div class="section-head">
             <p class="section-kicker">Learning</p>
-            <h2 id="tracks-title">Four tracks</h2>
-            <p class="section-intro">Starter lessons are planned around four practical tracks. The machines are the workshop; the tracks are how people learn to use them.</p>
+            <h2 id="tracks-title">Four learning tracks</h2>
           </div>
           <ul class="track-grid">
             <li>
               <span class="track-index">01</span>
-              <h3>Game development</h3>
-              <p>Building games as a way to learn systems, tools, and local AI assistance — making things, not only prompting them.</p>
+              <h3>Hardware &amp; Linux</h3>
+              <p>Reviving old devices, writing drivers, and owning your operating system.</p>
             </li>
             <li>
               <span class="track-index">02</span>
-              <h3>Homeschooling</h3>
-              <p>Practical support for families teaching at home, with machines and lessons that can run privately and offline.</p>
+              <h3>Game Dev &amp; Creative Builds</h3>
+              <p>Making games, 3D models, and short movies with local AI as a co-builder — creating, not just prompting.</p>
             </li>
             <li>
               <span class="track-index">03</span>
-              <h3>Business management</h3>
-              <p>Using AI as a working tool for planning, operations, and day-to-day decisions in small organisations.</p>
+              <h3>Homeschooling &amp; Local AI</h3>
+              <p>Private, offline-ready tools and workflows built for families learning at home.</p>
             </li>
             <li>
               <span class="track-index">04</span>
-              <h3>Finances</h3>
-              <p>Clear, practical money skills, with AI treated as a tool a person can check — not a black box that decides for them.</p>
+              <h3>Practical Tech &amp; Operations</h3>
+              <p>Using local AI/SI agents for real-world problem solving, small-business workflows, and everyday finance.</p>
             </li>
           </ul>
         </div>
       </section>
 
-      <section class="section audience" aria-labelledby="audience-title">
-        <div class="wrap">
-          <div class="section-head">
-            <p class="section-kicker">Who this is for</p>
-            <h2 id="audience-title">Built for people who need the machine in the room.</h2>
-          </div>
-          <ul class="audience-list">
-            <li>
-              <h3>Hardware donors</h3>
-              <p>Organisations, councils, universities, and businesses with retired PCs, workstations, or GPUs that still have useful life.</p>
-            </li>
-            <li>
-              <h3>Homeschooling families</h3>
-              <p>Households that want a private computer for learning, without depending on a cloud account for every lesson.</p>
-            </li>
-            <li>
-              <h3>Youth learners and community groups</h3>
-              <p>People who need access to capable hardware and plain teaching, not a subscription pitch.</p>
-            </li>
-            <li>
-              <h3>Small businesses</h3>
-              <p>Operators who want local tools for management and finances, on hardware they can keep on site.</p>
-            </li>
-            <li>
-              <h3>Open-source builders</h3>
-              <p>People who want the imaging scripts, guides, and lessons published openly once they exist.</p>
-            </li>
-            <li>
-              <h3>Reviewers and assessors</h3>
-              <p>Startup programmes and South Australian grant assessors looking at a pre-launch initiative on its actual terms.</p>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="section open" id="open-source" aria-labelledby="open-title">
+      <section class="section open" id="founder" aria-labelledby="founder-title">
         <div class="wrap open-grid">
           <div>
-            <p class="section-kicker">Open source and device freedom</p>
-            <h2 id="open-title">Free software, open weights, hardware that is not thrown away.</h2>
+            <p class="section-kicker">Founder</p>
+            <h2 id="founder-title">DUGS</h2>
             <p>
-              AU/SIE is built on free and open-source software: Linux, open-weight models, and open tooling. The plan is to publish imaging scripts, guides, and lessons openly, so the work can be inspected, reused, and improved.
-            </p>
-            <p>
-              That stance comes from the same place as device-freedom work: older hardware should remain usable after a vendor or an organisation has moved on.
+              Adelaide homeschooling dad, Linux and driver developer, and former Department of Defence tech builder. Maintainer of
+              <a href="https://github.com/ryzensnyper/iPhOmarchy" rel="noopener noreferrer">iPhOmarchy</a>,
+              collaborator with
+              <a href="https://x.com/OrchardLinux" rel="noopener noreferrer">@OrchardLinux</a>,
+              and founder of AU/SIE.
             </p>
           </div>
           <div class="founder-card">
             <p class="spec-label">Founder</p>
             <h3>DUGS</h3>
             <p>
-              Adelaide homeschooling father, Linux and hardware developer, with a prior background building tech for Department of Defence projects.
-            </p>
-            <p>
-              Maintainer of
-              <a href="https://github.com/ryzensnyper/iPhOmarchy" rel="noopener noreferrer">iPhOmarchy</a>.
+              Adelaide homeschooling dad, Linux and driver developer, and former Department of Defence tech builder. Maintainer of
+              <a href="https://github.com/ryzensnyper/iPhOmarchy" rel="noopener noreferrer">iPhOmarchy</a>,
+              collaborator with
+              <a href="https://x.com/OrchardLinux" rel="noopener noreferrer">@OrchardLinux</a>,
+              and founder of AU/SIE.
             </p>
             <ul class="link-row">
               <li><a href="https://x.com/Dugs" rel="noopener noreferrer">X / @Dugs</a></li>
@@ -249,34 +299,39 @@
         <div class="wrap involved-grid">
           <div>
             <p class="section-kicker">Get involved</p>
-            <h2 id="involved-title">Hardware, partnerships, and workshop enquiries.</h2>
+            <h2 id="involved-title">Hardware, collaboration, and a South Australian lab.</h2>
             <p>
-              AU/SIE is pre-launch. The useful next conversations are concrete: machines that can be donated, community or not-for-profit partnerships, and workshop enquiries.
+              AU/SIE is building in public ahead of formal launch. Reach out if you have old iPhones, iPads, Fire Sticks, PCs, or GPUs to donate, want to collaborate on open-source device bring-up, or want to help back, host, or partner on South Australia's local SI/AI hardware lab.
             </p>
             <ul class="involve-list">
               <li>
                 <h3>Hardware donations</h3>
-                <p>Retired PCs, workstations, and GPUs from organisations, councils, universities, and businesses.</p>
+                <p>Old iPhones, iPads, Fire Sticks, PCs, or GPUs that still have useful life.</p>
               </li>
               <li>
-                <h3>Community and NFP partnerships</h3>
-                <p>Groups that can help identify learners, host a workshop, or place prepared machines where they will be used.</p>
+                <h3>Open-source bring-up</h3>
+                <p>Collaborate on device bring-up, drivers, and Linux ports for locked-down hardware.</p>
               </li>
               <li>
-                <h3>Workshop enquiries</h3>
-                <p>Interest in practical sessions on local AI, the four learning tracks, or preparing surplus hardware.</p>
+                <h3>Lab partners</h3>
+                <p>Help back, host, or partner on South Australia's local SI/AI hardware lab.</p>
               </li>
             </ul>
           </div>
-          <aside class="contact-card">
+          <aside class="contact-card" id="contact">
             <p class="spec-label">Contact</p>
             <h3>Write to AU/SIE</h3>
             <p>There is no mailing list and no account to create. Email is the contact path.</p>
             <a class="email-link" href="mailto:hello@ausie.org">hello@ausie.org</a>
             <div class="contact-actions">
               <a class="btn btn-primary" href="mailto:hello@ausie.org?subject=Hardware%20donation">Hardware donation</a>
-              <a class="btn btn-ghost" href="mailto:hello@ausie.org?subject=Partnership%20or%20workshop">Partnership or workshop</a>
+              <a class="btn btn-ghost" href="mailto:hello@ausie.org?subject=Collaboration%20or%20lab%20partnership">Collaborate or partner</a>
             </div>
+            <ul class="link-row">
+              <li><a href="https://x.com/Dugs" rel="noopener noreferrer">x.com/Dugs</a></li>
+              <li><a href="https://github.com/ryzensnyper" rel="noopener noreferrer">github.com/ryzensnyper</a></li>
+              <li><a href="https://github.com/ryzensnyper/iPhOmarchy" rel="noopener noreferrer">iPhOmarchy</a></li>
+            </ul>
           </aside>
         </div>
       </section>
@@ -285,10 +340,11 @@
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <div>
-          <img class="footer-logo" src="logo.svg" alt="">
+          <img class="footer-logo footer-obsidian" src="logo.svg" alt="">
+          <div class="footer-theme-logo" id="footer-theme-logo" aria-hidden="true"></div>
           <p class="footer-brand">AU/SIE</p>
           <p>Australian Super Intelligence Education</p>
-          <p>Adelaide, South Australia · Pre-launch / In formation</p>
+          <p>Adelaide, South Australia · Building in public</p>
         </div>
         <div>
           <p><a href="mailto:hello@ausie.org">hello@ausie.org</a></p>
@@ -297,11 +353,16 @@
         </div>
         <div>
           <p><a href="https://github.com/ryzensnyper/iPhOmarchy" rel="noopener noreferrer">iPhOmarchy</a></p>
+          <p><a href="https://x.com/OrchardLinux" rel="noopener noreferrer">@OrchardLinux</a></p>
           <p class="footer-domain">ausie.org</p>
         </div>
       </div>
     </footer>
+    <script src="outline-paths.js"></script>
+    <script src="theme-logos.js"></script>
     <script src="circuit-bg.js"></script>
+    <script src="theme-bg.js"></script>
     <script src="logo-ascii.js"></script>
+    <script src="theme-switch.js"></script>
   </body>
 </html>
