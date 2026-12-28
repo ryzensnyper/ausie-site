@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Space Grotesk";
-  src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
+  src: url("fonts/space-grotesk-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -9,7 +9,7 @@
 
 @font-face {
   font-family: "Space Grotesk";
-  src: url("/fonts/space-grotesk-latin-ext.woff2") format("woff2");
+  src: url("fonts/space-grotesk-latin-ext.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -18,7 +18,7 @@
 
 @font-face {
   font-family: "Source Sans 3";
-  src: url("/fonts/source-sans-3-latin.woff2") format("woff2");
+  src: url("fonts/source-sans-3-latin.woff2") format("woff2");
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
@@ -27,7 +27,7 @@
 
 @font-face {
   font-family: "Source Sans 3";
-  src: url("/fonts/source-sans-3-latin-ext.woff2") format("woff2");
+  src: url("fonts/source-sans-3-latin-ext.woff2") format("woff2");
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
@@ -36,7 +36,7 @@
 
 @font-face {
   font-family: "IBM Plex Mono";
-  src: url("/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  src: url("fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -44,29 +44,30 @@
 
 @font-face {
   font-family: "IBM Plex Mono";
-  src: url("/fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+  src: url("fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  --obsidian: #0b0d10;
-  --charcoal: #12161c;
-  --panel: #161c23;
-  --panel-2: #1b222b;
-  --ink: #f3efe6;
-  --ink-soft: #d5dde4;
-  --muted: #b7c2cb;
-  --line: #2c3640;
-  --line-strong: #3d4b58;
-  --amber: #f0b15a;
-  --amber-deep: #d4923a;
-  --cyan: #4fd4d0;
-  --cyan-deep: #2fb8b4;
-  --coral: #ef8b9a;
-  --focus: #4fd4d0;
-  --shadow: 0 0 0 1px rgba(79, 212, 208, 0.08);
+  --midnight: #040712;
+  --indigo: #080f24;
+  --glass: rgba(8, 15, 36, 0.78);
+  --glass-2: rgba(14, 22, 48, 0.88);
+  --ink: #f1f5f9;
+  --ink-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --slate-cyan: #a5b4fc;
+  --line: rgba(0, 229, 255, 0.18);
+  --line-strong: rgba(0, 229, 255, 0.42);
+  --cyan: #00e5ff;
+  --cyan-2: #22d3ee;
+  --magenta: #ff2bd6;
+  --pink: #ec4899;
+  --cobalt: #3b82f6;
+  --violet: #6d28d9;
+  --focus: #00e5ff;
   --wrap: 72rem;
   --header-h: 4.5rem;
 }
@@ -98,14 +99,15 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  background-color: var(--obsidian);
+  background-color: var(--midnight);
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(79, 212, 208, 0.11) 1px, transparent 0),
-    linear-gradient(180deg, rgba(240, 177, 90, 0.05), transparent 18rem);
-  background-size: 22px 22px, auto;
+    radial-gradient(900px 420px at 12% -8%, rgba(0, 229, 255, 0.16), transparent 58%),
+    radial-gradient(780px 380px at 92% 8%, rgba(255, 43, 214, 0.14), transparent 55%),
+    radial-gradient(700px 500px at 50% 100%, rgba(109, 40, 217, 0.16), transparent 60%),
+    linear-gradient(180deg, #0a1430, var(--indigo) 18rem, var(--midnight) 42rem);
   font-family: "Source Sans 3", "Segoe UI", sans-serif;
   font-size: 1.0625rem;
-  line-height: 1.6;
+  line-height: 1.65;
   text-rendering: optimizeLegibility;
 }
 
@@ -115,12 +117,12 @@ svg {
 }
 
 a {
-  color: var(--cyan);
+  color: var(--cyan-2);
   text-underline-offset: 0.18em;
 }
 
 a:hover {
-  color: var(--amber);
+  color: var(--magenta);
 }
 
 :focus-visible {
@@ -134,8 +136,8 @@ a:hover {
   top: -3rem;
   z-index: 20;
   padding: 0.5rem 0.8rem;
-  background: var(--amber);
-  color: var(--obsidian);
+  background: var(--cyan);
+  color: var(--midnight);
   text-decoration: none;
 }
 
@@ -152,8 +154,8 @@ a:hover {
   position: relative;
   z-index: 10;
   border-bottom: 1px solid var(--line);
-  background: rgba(11, 13, 16, 0.92);
-  backdrop-filter: blur(12px);
+  background: rgba(4, 7, 18, 0.86);
+  backdrop-filter: blur(16px);
 }
 
 .header-inner {
@@ -181,11 +183,12 @@ a:hover {
   height: 2.25rem;
   flex: 0 0 auto;
   border: 1px solid var(--cyan);
-  background: var(--charcoal);
-  color: var(--amber);
+  background: var(--indigo);
+  color: var(--cyan);
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.85rem;
   font-weight: 500;
+  box-shadow: 0 0 0 1px rgba(255, 43, 214, 0.18);
 }
 
 .brand-text {
@@ -203,7 +206,7 @@ a:hover {
 }
 
 .brand-sub {
-  color: var(--muted);
+  color: var(--slate-cyan);
   font-size: 0.75rem;
   line-height: 1.2;
   white-space: nowrap;
@@ -231,7 +234,7 @@ a:hover {
 }
 
 .site-nav a:hover {
-  color: var(--amber);
+  color: var(--cyan);
 }
 
 .header-cta {
@@ -253,17 +256,37 @@ a:hover {
 
 .header-cta:hover {
   background: var(--cyan);
-  color: var(--obsidian);
+  color: var(--midnight);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.28);
 }
 
 .hero {
+  position: relative;
+  overflow: hidden;
   padding: 3.25rem 0 3.5rem;
+}
+
+.hero-circuit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  mask-image: radial-gradient(ellipse 58% 62% at 38% 48%, transparent 0 46%, #000 78%);
+  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 38% 48%, transparent 0 46%, #000 78%);
+}
+
+.hero-circuit img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
 .hero-grid,
 .why-grid,
 .open-grid,
 .involved-grid {
+  position: relative;
   display: grid;
   gap: 2rem;
 }
@@ -283,13 +306,13 @@ a:hover {
   flex-wrap: wrap;
   gap: 0.45rem;
   margin: 0 0 1rem;
-  color: var(--amber);
+  color: var(--cyan);
   font-size: 0.78rem;
   font-weight: 500;
 }
 
 .kicker-sep {
-  color: var(--coral);
+  color: var(--magenta);
 }
 
 h1,
@@ -348,29 +371,32 @@ h3 {
   border: 1px solid var(--line-strong);
   text-decoration: none;
   font-weight: 600;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .btn-primary {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--obsidian);
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: var(--midnight);
 }
 
 .btn-primary:hover {
-  background: var(--amber-deep);
-  border-color: var(--amber-deep);
-  color: var(--obsidian);
+  background: var(--cyan-2);
+  border-color: var(--cyan-2);
+  color: var(--midnight);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.32);
 }
 
 .btn-ghost {
   background: transparent;
-  border-color: var(--cyan);
-  color: var(--cyan);
+  border-color: var(--magenta);
+  color: var(--ink);
 }
 
 .btn-ghost:hover {
-  background: var(--cyan);
-  color: var(--obsidian);
+  background: rgba(255, 43, 214, 0.12);
+  color: var(--ink);
+  box-shadow: 0 0 18px rgba(255, 43, 214, 0.22);
 }
 
 .hero-note {
@@ -386,52 +412,67 @@ h3 {
 .track-grid li,
 .audience-list li {
   position: relative;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 42%),
+    var(--glass);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 1px 0 rgba(241, 245, 249, 0.06),
+    0 0 0 1px rgba(0, 229, 255, 0.22);
+  backdrop-filter: blur(14px);
 }
 
 .spec-card,
 .founder-card,
 .contact-card {
   padding: 1.35rem 1.3rem 1.4rem;
-  box-shadow: var(--shadow);
 }
 
 .spec-card::before,
 .founder-card::before,
 .contact-card::before,
 .loop-list li::before,
-.track-grid li::before {
+.track-grid li::before,
+.audience-list li::before {
   content: "";
   position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 0.85rem;
-  height: 0.85rem;
-  border-top: 1px solid var(--cyan);
-  border-left: 1px solid var(--cyan);
+  inset: 0;
   pointer-events: none;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--indigo), var(--indigo)) padding-box,
+    linear-gradient(135deg, rgba(0, 229, 255, 0.85), rgba(255, 43, 214, 0.55) 55%, rgba(59, 130, 246, 0.45)) border-box;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  opacity: 0.9;
 }
 
-.spec-card::after,
-.founder-card::after,
-.contact-card::after,
-.loop-list li::after,
-.track-grid li::after {
-  content: "";
-  position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 0.85rem;
-  height: 0.85rem;
-  border-right: 1px solid var(--amber);
-  border-bottom: 1px solid var(--amber);
-  pointer-events: none;
+.spec-card:hover,
+.founder-card:hover,
+.contact-card:hover,
+.loop-list li:hover,
+.track-grid li:hover,
+.audience-list li:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 42%),
+    var(--glass-2);
+  box-shadow:
+    inset 0 1px 0 rgba(241, 245, 249, 0.08),
+    0 0 0 1px rgba(0, 229, 255, 0.38),
+    0 0 24px rgba(0, 229, 255, 0.12),
+    0 0 28px rgba(255, 43, 214, 0.08);
 }
 
 .spec-label {
   margin: 0 0 0.55rem;
-  color: var(--amber);
+  color: var(--cyan);
   font-size: 0.74rem;
   font-weight: 500;
 }
@@ -449,7 +490,7 @@ h3 {
   display: grid;
   gap: 0.15rem;
   padding: 0.75rem 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(165, 180, 252, 0.16);
 }
 
 .spec-list dt {
@@ -457,7 +498,7 @@ h3 {
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cyan);
+  color: var(--slate-cyan);
 }
 
 .spec-list dd {
@@ -473,8 +514,21 @@ h3 {
 }
 
 .section {
+  position: relative;
   padding: 3.5rem 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid transparent;
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(calc(100% - 2rem), var(--wrap));
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+  opacity: 0.7;
 }
 
 .section-head {
@@ -484,7 +538,7 @@ h3 {
 
 .section-kicker {
   margin: 0 0 0.55rem;
-  color: var(--amber);
+  color: var(--cyan);
   font-size: 0.76rem;
   font-weight: 500;
 }
@@ -527,16 +581,6 @@ h3 {
   padding: 1.2rem 1.15rem 1.25rem;
 }
 
-.loop-list li:hover,
-.track-grid li:hover,
-.audience-list li:hover,
-.spec-card:hover,
-.founder-card:hover,
-.contact-card:hover {
-  border-color: var(--line-strong);
-  background: var(--panel-2);
-}
-
 .loop-list p,
 .track-grid p,
 .audience-list p,
@@ -557,6 +601,11 @@ h3 {
 .track-grid .track-index {
   margin-bottom: 0.7rem;
   color: var(--cyan);
+}
+
+.track-grid li:nth-child(even) .track-index,
+.loop-list li:nth-child(2) .step-num {
+  color: var(--magenta);
 }
 
 .track-grid,
@@ -590,17 +639,17 @@ h3 {
   font-weight: 600;
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid var(--amber);
+  border-bottom: 1px solid var(--cyan);
 }
 
 .email-link:hover {
-  color: var(--amber);
+  color: var(--cyan);
 }
 
 .site-footer {
   padding: 2.25rem 0 2.5rem;
   border-top: 1px solid var(--line);
-  background: var(--charcoal);
+  background: rgba(4, 7, 18, 0.92);
 }
 
 .footer-inner {
@@ -631,7 +680,7 @@ h3 {
 .footer-domain {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.82rem;
-  color: var(--amber);
+  color: var(--cyan);
 }
 
 @media (min-width: 720px) {
@@ -679,6 +728,10 @@ h3 {
   #top {
     scroll-margin-top: 5.75rem;
   }
+
+  .section::before {
+    width: min(calc(100% - 3rem), var(--wrap));
+  }
 }
 
 @media (min-width: 980px) {
@@ -707,5 +760,23 @@ h3 {
 @media (max-width: 719px) {
   .brand-sub {
     display: none;
+  }
+
+  .hero-circuit {
+    opacity: 0.4;
+    mask-image: linear-gradient(180deg, #000 0 12%, transparent 28% 78%, #000 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0 12%, transparent 28% 78%, #000 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .spec-card,
+  .founder-card,
+  .contact-card,
+  .loop-list li,
+  .track-grid li,
+  .audience-list li {
+    transition: none;
   }
 }

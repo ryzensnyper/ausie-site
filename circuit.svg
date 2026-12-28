@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none" aria-hidden="true">
+  <g stroke="#00e5ff" stroke-width="1.2" opacity="0.55">
+    <path d="M0 140 H180 L220 180 H410 L450 140 H720"/>
+    <path d="M80 0 V90 L120 130 V260"/>
+    <path d="M1440 210 H1260 L1210 260 H980 L940 220 H760"/>
+    <path d="M1320 0 V120 L1280 160 V310"/>
+    <path d="M0 620 H160 L210 670 H390"/>
+    <path d="M1440 700 H1240 L1190 650 H1010"/>
+  </g>
+  <g stroke="#ff2bd6" stroke-width="1.2" opacity="0.42">
+    <path d="M0 320 H90 L130 360 H280 L320 320 H470"/>
+    <path d="M1440 430 H1310 L1270 470 H1100 L1060 430 H900"/>
+    <path d="M260 900 V760 L300 720 V580"/>
+    <path d="M1180 900 V780 L1140 740 V610"/>
+  </g>
+  <g fill="#00e5ff" opacity="0.8">
+    <circle cx="220" cy="180" r="3"/>
+    <circle cx="450" cy="140" r="3"/>
+    <circle cx="1210" cy="260" r="3"/>
+    <circle cx="210" cy="670" r="3"/>
+  </g>
+  <g fill="#ff2bd6" opacity="0.75">
+    <circle cx="130" cy="360" r="3"/>
+    <circle cx="1270" cy="470" r="3"/>
+    <circle cx="300" cy="720" r="3"/>
+    <circle cx="1140" cy="740" r="3"/>
+  </g>
+</svg>
