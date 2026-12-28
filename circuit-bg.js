@@ -52,6 +52,23 @@
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   }
 
+  function isObsidian() {
+    return (document.documentElement.getAttribute("data-theme") || "phosphor") === "obsidian";
+  }
+
+  function syncTheme() {
+    var on = isObsidian();
+    canvas.style.display = on ? "block" : "none";
+    if (!on) {
+      stop();
+      return;
+    }
+    if (!ctx) return;
+    resize();
+    if (reduced) drawFrame(simT || 2.4);
+    else start();
+  }
+
   function mount() {
     if (!document.body) return;
     document.body.insertBefore(canvas, document.body.firstChild);
@@ -60,10 +77,10 @@
     resize();
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("ausie-theme", syncTheme);
     if (reduceMq.addEventListener) reduceMq.addEventListener("change", onReduceChange);
     else if (reduceMq.addListener) reduceMq.addListener(onReduceChange);
-    if (!reduced) start();
-    else drawFrame(simT);
+    syncTheme();
   }
 
   function onReduceChange() {
@@ -77,19 +94,20 @@
 
   function onVisibility() {
     if (document.hidden) stop();
-    else if (!reduced) start();
+    else if (!reduced && isObsidian()) start();
   }
 
   function onResize() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      if (!isObsidian()) return;
       resize();
       if (reduced) drawFrame(simT);
     }, 120);
   }
 
   function start() {
-    if (running || reduced || !ctx) return;
+    if (running || reduced || !ctx || !isObsidian()) return;
     running = true;
     lastTs = 0;
     acc = 0;
