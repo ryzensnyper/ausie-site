@@ -53,7 +53,7 @@
 :root {
   --midnight: #020308;
   --indigo: #05070d;
-  --elevated: #090c14;
+  --elevated: #080b12;
   --glass: rgba(9, 12, 20, 0.94);
   --glass-2: rgba(12, 16, 26, 0.97);
   --ink: #f4f7fb;
@@ -64,10 +64,9 @@
   --line-strong: rgba(255, 255, 255, 0.16);
   --cyan: #00e5ff;
   --cyan-2: #22d3ee;
-  --magenta: #ff2bd6;
-  --pink: #ec4899;
-  --cobalt: #3b82f6;
-  --violet: #6d28d9;
+  --cobalt: #38bdf8;
+  --teal: #10b981;
+  --copper: #6b4f35;
   --focus: #00e5ff;
   --wrap: 72rem;
   --header-h: 4.5rem;
@@ -105,7 +104,7 @@ body {
   background-color: var(--midnight);
   background-image:
     radial-gradient(720px 340px at 18% -10%, rgba(0, 229, 255, 0.07), transparent 62%),
-    radial-gradient(640px 300px at 88% 0%, rgba(255, 43, 214, 0.05), transparent 58%),
+    radial-gradient(640px 300px at 88% 0%, rgba(16, 185, 129, 0.05), transparent 58%),
     linear-gradient(180deg, #05070d, var(--midnight) 28rem);
   font-family: "Source Sans 3", "Segoe UI", sans-serif;
   font-size: 1.0625rem;
@@ -140,7 +139,7 @@ a {
 }
 
 a:hover {
-  color: var(--magenta);
+  color: var(--cobalt);
 }
 
 :focus-visible {
@@ -196,10 +195,9 @@ a:hover {
 
 .brand-logo {
   display: block;
-  width: 3.35rem;
-  height: 2.85rem;
+  width: auto;
+  height: auto;
   flex: 0 0 auto;
-  overflow: hidden;
 }
 
 .brand-text {
@@ -278,7 +276,7 @@ a:hover {
 }
 
 .hero-logo {
-  width: min(100%, 26rem);
+  width: min(100%, 42rem);
   margin: 0 0 1.15rem;
 }
 
@@ -286,11 +284,33 @@ a:hover {
   outline: none;
 }
 
-.hero-logo svg {
+.hero-logo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.1rem;
+}
+
+.ascii-logo {
   display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+  background: #020308;
+}
+
+.ascii-wordmark {
+  margin: 0;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.ascii-wordmark span {
+  background: linear-gradient(180deg, #00e5ff, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hero-copy,
@@ -355,7 +375,7 @@ a:hover {
 }
 
 .kicker-sep {
-  color: var(--magenta);
+  color: var(--cobalt);
 }
 
 h1,
@@ -432,14 +452,14 @@ h3 {
 
 .btn-ghost {
   background: transparent;
-  border-color: var(--magenta);
+  border-color: var(--cobalt);
   color: var(--ink);
 }
 
 .btn-ghost:hover {
-  background: rgba(255, 43, 214, 0.12);
+  background: rgba(56, 189, 248, 0.12);
   color: var(--ink);
-  box-shadow: 0 0 18px rgba(255, 43, 214, 0.22);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
 }
 
 .hero-note {
@@ -492,7 +512,7 @@ h3 {
   border-color: rgba(0, 229, 255, 0.38);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 1px rgba(255, 43, 214, 0.16),
+    0 0 0 1px rgba(0, 229, 255, 0.16),
     0 18px 42px rgba(0, 0, 0, 0.34);
 }
 
@@ -638,7 +658,7 @@ h3 {
 
 .track-grid li:nth-child(even) .track-index,
 .loop-list li:nth-child(2) .step-num {
-  color: var(--magenta);
+  color: var(--cobalt);
 }
 
 .track-grid,
@@ -841,8 +861,8 @@ h3 {
   }
 
   .brand-logo {
-    width: 2.9rem;
-    height: 2.5rem;
+    width: auto;
+    height: auto;
   }
 
   .hero-copy,
@@ -868,123 +888,5 @@ h3 {
   .track-grid li,
   .audience-list li {
     transition: none;
-  }
-
-  .lg-agent,
-  .lg-flow,
-  .lg-spark,
-  .lg-runner,
-  .lg-sweep rect,
-  .lg-sheen rect {
-    animation: none;
-  }
-}
-
-.ausie-mark {
-  transition: transform 280ms ease, filter 280ms ease;
-}
-
-.lg-ignite {
-  opacity: 0.72;
-  transition: opacity 320ms ease;
-}
-
-.lg-aged-trace,
-.lg-aged-pins rect {
-  transition: stroke 360ms ease, fill 360ms ease, opacity 360ms ease;
-}
-
-.lg-runner {
-  opacity: 0;
-}
-
-.brand:hover .ausie-mark,
-.brand:focus-visible .ausie-mark,
-.hero-logo:hover .ausie-mark,
-.hero-logo:focus-visible .ausie-mark {
-  transform: translateY(-2px);
-  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.28)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
-}
-
-.brand:hover .lg-ignite,
-.brand:focus-visible .lg-ignite,
-.hero-logo:hover .lg-ignite,
-.hero-logo:focus-visible .lg-ignite {
-  opacity: 1;
-}
-
-.brand:hover .lg-aged-trace,
-.brand:focus-visible .lg-aged-trace,
-.hero-logo:hover .lg-aged-trace,
-.hero-logo:focus-visible .lg-aged-trace {
-  stroke: #00e5ff;
-}
-
-.brand:hover .lg-aged-pins rect,
-.brand:focus-visible .lg-aged-pins rect,
-.hero-logo:hover .lg-aged-pins rect,
-.hero-logo:focus-visible .lg-aged-pins rect {
-  fill: #00e5ff;
-}
-
-.brand:hover .lg-sweep rect,
-.brand:focus-visible .lg-sweep rect,
-.hero-logo:hover .lg-sweep rect,
-.hero-logo:focus-visible .lg-sweep rect {
-  animation: logo-sweep 0.9s ease forwards;
-}
-
-.brand:hover .lg-sheen rect,
-.brand:focus-visible .lg-sheen rect,
-.hero-logo:hover .lg-sheen rect,
-.hero-logo:focus-visible .lg-sheen rect {
-  opacity: 1;
-  animation: logo-sheen 0.85s ease forwards;
-}
-
-.brand:hover .lg-runner,
-.brand:focus-visible .lg-runner,
-.hero-logo:hover .lg-runner,
-.hero-logo:focus-visible .lg-runner {
-  opacity: 1;
-  offset-path: path("M32 103 L117 117 L155 65 L163 109 L149 146");
-  animation: logo-surge 0.85s ease forwards;
-}
-
-.brand:hover .lg-agent,
-.brand:focus-visible .lg-agent,
-.hero-logo:hover .lg-agent,
-.hero-logo:focus-visible .lg-agent {
-  animation: lg-pulse 0.7s ease-in-out infinite;
-}
-
-@keyframes logo-sweep {
-  from { transform: translateX(0); }
-  to { transform: translateX(250px); }
-}
-
-@keyframes logo-sheen {
-  from { transform: translateX(0); }
-  to { transform: translateX(460px); }
-}
-
-@keyframes logo-surge {
-  from { offset-distance: 0%; }
-  to { offset-distance: 100%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ausie-mark,
-  .lg-ignite,
-  .lg-aged-trace,
-  .lg-aged-pins rect {
-    transition: none;
-  }
-
-  .brand:hover .ausie-mark,
-  .brand:focus-visible .ausie-mark,
-  .hero-logo:hover .ausie-mark,
-  .hero-logo:focus-visible .ausie-mark {
-    transform: none;
   }
 }
