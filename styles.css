@@ -53,8 +53,8 @@
 :root {
   --midnight: #040712;
   --indigo: #080f24;
-  --glass: rgba(8, 15, 36, 0.78);
-  --glass-2: rgba(14, 22, 48, 0.88);
+  --glass: rgba(8, 15, 36, 0.9);
+  --glass-2: rgba(14, 22, 48, 0.95);
   --ink: #f1f5f9;
   --ink-soft: #cbd5e1;
   --muted: #94a3b8;
@@ -98,6 +98,8 @@ html {
 
 body {
   margin: 0;
+  position: relative;
+  isolation: isolate;
   color: var(--ink);
   background-color: var(--midnight);
   background-image:
@@ -114,6 +116,22 @@ body {
 img,
 svg {
   max-width: 100%;
+}
+
+#circuit-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.site-header,
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 a {
@@ -176,19 +194,13 @@ a:hover {
   min-width: 0;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+.brand-logo {
+  display: block;
+  width: 2.85rem;
+  height: 2.85rem;
   flex: 0 0 auto;
-  border: 1px solid var(--cyan);
-  background: var(--indigo);
-  color: var(--cyan);
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.85rem;
-  font-weight: 500;
-  box-shadow: 0 0 0 1px rgba(255, 43, 214, 0.18);
+  overflow: hidden;
+  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.22));
 }
 
 .brand-text {
@@ -266,20 +278,42 @@ a:hover {
   padding: 3.25rem 0 3.5rem;
 }
 
-.hero-circuit {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.9;
-  mask-image: radial-gradient(ellipse 58% 62% at 38% 48%, transparent 0 46%, #000 78%);
-  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 38% 48%, transparent 0 46%, #000 78%);
+.hero-logo {
+  width: min(100%, 26rem);
+  margin: 0 0 1.15rem;
 }
 
-.hero-circuit img {
+.hero-logo svg {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.16));
+}
+
+.hero-copy,
+.why > .wrap,
+.section-head,
+.why-copy,
+.open-grid > div:first-child,
+.involved-grid > div:first-child {
+  background: rgba(4, 7, 18, 0.78);
+  box-shadow: 0 16px 40px rgba(4, 7, 18, 0.42);
+  backdrop-filter: blur(12px);
+}
+
+.hero-copy {
+  padding: 1.15rem 1.2rem 1.3rem;
+  border: 1px solid rgba(0, 229, 255, 0.16);
+}
+
+.why > .wrap,
+.section-head,
+.why-copy,
+.open-grid > div:first-child,
+.involved-grid > div:first-child {
+  padding: 1.05rem 1.1rem 1.15rem;
+  border: 1px solid rgba(0, 229, 255, 0.1);
 }
 
 .hero-grid,
@@ -517,6 +551,7 @@ h3 {
   position: relative;
   padding: 3.5rem 0;
   border-top: 1px solid transparent;
+  background: linear-gradient(180deg, rgba(4, 7, 18, 0.58), rgba(4, 7, 18, 0.74));
 }
 
 .section::before {
@@ -670,11 +705,51 @@ h3 {
   min-height: 2.75rem;
 }
 
+.footer-logo {
+  display: block;
+  width: min(100%, 11.5rem);
+  height: auto;
+  margin-bottom: 0.55rem;
+}
+
 .footer-brand {
   font-family: "Space Grotesk", "Segoe UI", sans-serif;
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--ink) !important;
+}
+
+.lg-agent {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lg-pulse 2.6s ease-in-out infinite;
+}
+
+.lg-agent-b { animation-delay: 0.45s; }
+.lg-agent-c { animation-delay: 0.9s; }
+.lg-agent-d { animation-delay: 1.35s; }
+
+.lg-flow {
+  stroke-dasharray: 7 11;
+  animation: lg-flow 4.8s linear infinite;
+}
+
+.lg-spark {
+  animation: lg-spark 3.2s ease-in-out infinite;
+}
+
+@keyframes lg-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes lg-flow {
+  to { stroke-dashoffset: -72; }
+}
+
+@keyframes lg-spark {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 
 .footer-domain {
@@ -762,10 +837,22 @@ h3 {
     display: none;
   }
 
-  .hero-circuit {
-    opacity: 0.4;
-    mask-image: linear-gradient(180deg, #000 0 12%, transparent 28% 78%, #000 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000 0 12%, transparent 28% 78%, #000 100%);
+  .brand-logo {
+    width: 2.55rem;
+    height: 2.55rem;
+  }
+
+  .hero-copy,
+  .why > .wrap,
+  .section-head,
+  .why-copy,
+  .open-grid > div:first-child,
+  .involved-grid > div:first-child {
+    background: rgba(4, 7, 18, 0.88);
+  }
+
+  .hero-logo {
+    width: min(100%, 20rem);
   }
 }
 
@@ -778,5 +865,11 @@ h3 {
   .track-grid li,
   .audience-list li {
     transition: none;
+  }
+
+  .lg-agent,
+  .lg-flow,
+  .lg-spark {
+    animation: none;
   }
 }
