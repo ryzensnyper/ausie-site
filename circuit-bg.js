@@ -1,13 +1,14 @@
-/* AU/SIE — old circuits becoming new again.
-   Zero-dependency canvas background. Fixed, pointer-events none, retina-scaled. */
+/* AU/SIE — ASCII circuitry, old hardware becoming new again.
+   Zero-dependency canvas. Fixed, pointer-events none, retina-scaled. */
 (function () {
   "use strict";
 
-  var COPPER = [92, 70, 50];
-  var SLATE = [38, 43, 64];
+  var COPPER = [138, 104, 72];
+  var SLATE = [92, 102, 128];
+  var GUNMETAL = [42, 46, 56];
   var CYAN = [0, 229, 255];
   var MAGENTA = [255, 43, 214];
-  var MIDNIGHT = [4, 7, 18];
+  var VOID = [2, 3, 8];
 
   var canvas = document.createElement("canvas");
   canvas.id = "circuit-bg";
@@ -17,8 +18,6 @@
 
   var reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
   var ctx = null;
-  var staticLayer = null;
-  var staticCtx = null;
   var dpr = 1;
   var cssW = 0;
   var cssH = 0;
@@ -28,6 +27,7 @@
   var lastTs = 0;
   var reduced = reduceMq.matches;
   var resizeTimer = 0;
+  var fontReady = false;
 
   function mulberry32(seed) {
     var a = seed >>> 0;
@@ -41,37 +41,19 @@
   }
 
   function rgba(rgb, a) {
-    return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a + ")";
+    return "rgba(" + (rgb[0] | 0) + "," + (rgb[1] | 0) + "," + (rgb[2] | 0) + "," + a + ")";
   }
 
   function mix(a, b, t) {
-    return [
-      a[0] + (b[0] - a[0]) * t,
-      a[1] + (b[1] - a[1]) * t,
-      a[2] + (b[2] - a[2]) * t
-    ];
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   }
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
 
-  function keyOf(x, y) {
-    return Math.round(x) + "," + Math.round(y);
-  }
-
-  function dist(x1, y1, x2, y2) {
-    var dx = x2 - x1;
-    var dy = y2 - y1;
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-
   function neonOf(hue) {
     return hue === "magenta" ? MAGENTA : CYAN;
-  }
-
-  function agedOf(layer) {
-    return layer === 1 ? SLATE : COPPER;
   }
 
   function mount() {
@@ -79,18 +61,21 @@
     document.body.insertBefore(canvas, document.body.firstChild);
     ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
-    staticLayer = document.createElement("canvas");
-    staticCtx = staticLayer.getContext("2d", { alpha: true });
     resize();
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
-    if (reduceMq.addEventListener) {
-      reduceMq.addEventListener("change", onReduceChange);
-    } else if (reduceMq.addListener) {
-      reduceMq.addListener(onReduceChange);
+    if (reduceMq.addEventListener) reduceMq.addEventListener("change", onReduceChange);
+    else if (reduceMq.addListener) reduceMq.addListener(onReduceChange);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        fontReady = true;
+        drawFrame();
+      });
+    } else {
+      fontReady = true;
     }
     if (!reduced) start();
-    else drawFrame(0);
+    else drawFrame();
   }
 
   function onReduceChange() {
@@ -99,11 +84,9 @@
       stop();
       if (world) {
         applyStaticRevival();
-        drawFrame(0);
+        drawFrame();
       }
-    } else {
-      start();
-    }
+    } else start();
   }
 
   function onVisibility() {
@@ -115,7 +98,7 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       resize();
-      if (reduced) drawFrame(0);
+      if (reduced) drawFrame();
     }, 120);
   }
 
@@ -137,7 +120,7 @@
     var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
     update(dt);
-    drawFrame(dt);
+    drawFrame();
     raf = requestAnimationFrame(tick);
   }
 
@@ -145,64 +128,59 @@
     cssW = Math.max(1, window.innerWidth);
     cssH = Math.max(1, window.innerHeight);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var bw = Math.round(cssW * dpr);
-    var bh = Math.round(cssH * dpr);
-    canvas.width = bw;
-    canvas.height = bh;
-    staticLayer.width = bw;
-    staticLayer.height = bh;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     world = buildWorld(cssW, cssH);
-    paintStatic();
     if (reduced) applyStaticRevival();
   }
 
   function buildWorld(w, h) {
-    var area = w * h;
     var mobile = w < 720;
-    var seed = (Math.round(w) * 73856093) ^ (Math.round(h) * 19349663) ^ 0x51e;
-    var rand = mulberry32(seed);
-    var grid = mobile ? 26 : 32;
-    var margin = mobile ? 18 : 28;
+    var rand = mulberry32((Math.round(w) * 73856093) ^ (Math.round(h) * 19349663) ^ 0xa51e);
+    var cw = mobile ? 8 : 9;
+    var ch = mobile ? 12 : 14;
+    var cols = Math.ceil(w / cw) + 1;
+    var rows = Math.ceil(h / ch) + 1;
+    var cells = new Array(cols * rows);
+    var i;
+    for (i = 0; i < cells.length; i++) {
+      cells[i] = { ch: "", kind: "", revived: 0, heat: 0, hue: "cyan", mask: 0 };
+    }
+
+    function idx(c, r) {
+      return r * cols + c;
+    }
+    function inb(c, r) {
+      return c >= 0 && r >= 0 && c < cols && r < rows;
+    }
+    function cell(c, r) {
+      return cells[idx(c, r)];
+    }
 
     var chips = [];
-    var segments = [];
-    var vias = [];
-    var cores = [];
-
-    function overlaps(x, y, cw, ch, pad) {
-      for (var i = 0; i < chips.length; i++) {
-        var c = chips[i];
-        if (
-          x < c.x + c.w + pad &&
-          x + cw + pad > c.x &&
-          y < c.y + c.h + pad &&
-          y + ch + pad > c.y
-        ) {
-          return true;
-        }
+    function overlaps(c, r, wc, hr) {
+      for (var n = 0; n < chips.length; n++) {
+        var k = chips[n];
+        if (c < k.c + k.wc + 2 && c + wc + 2 > k.c && r < k.r + k.hr + 1 && r + hr + 1 > k.r) return true;
       }
       return false;
     }
-
-    function place(type, cw, ch, tries) {
+    function place(kind, wc, hr, tries) {
       for (var t = 0; t < tries; t++) {
-        var x = margin + rand() * Math.max(8, w - margin * 2 - cw);
-        var y = margin + rand() * Math.max(8, h - margin * 2 - ch);
-        x = Math.round(x / 4) * 4;
-        y = Math.round(y / 4) * 4;
-        if (!overlaps(x, y, cw, ch, mobile ? 16 : 22)) {
+        var c = 2 + Math.floor(rand() * Math.max(1, cols - wc - 4));
+        var r = 2 + Math.floor(rand() * Math.max(1, rows - hr - 4));
+        if (!overlaps(c, r, wc, hr)) {
           var chip = {
-            type: type,
-            x: x,
-            y: y,
-            w: cw,
-            h: ch,
-            hue: rand() > 0.48 ? "magenta" : "cyan",
-            revived: 0,
+            kind: kind,
+            c: c,
+            r: r,
+            wc: wc,
+            hr: hr,
+            hue: rand() > 0.5 ? "magenta" : "cyan",
+            revived: 0.08,
             heat: 0,
-            pins: type === "dip" ? 8 : type === "gpu" ? 6 : 5
+            id: chips.length + 1
           };
           chips.push(chip);
           return chip;
@@ -211,381 +189,188 @@
       return null;
     }
 
-    var gpuCount = mobile ? 1 : area > 900000 ? 2 : 1;
-    var dipCount = mobile ? 4 : 7;
-    var qfpCount = mobile ? 3 : 5;
-    var i;
+    var gpuN = mobile ? 1 : 2;
+    var dipN = mobile ? 3 : 6;
+    var icN = mobile ? 2 : 4;
+    for (i = 0; i < gpuN; i++) place("gpu", mobile ? 14 : 16, 6, 30);
+    for (i = 0; i < dipN; i++) place("dip", 10, 5, 28);
+    for (i = 0; i < icN; i++) place("ic", 8, 4, 24);
 
-    for (i = 0; i < gpuCount; i++) {
-      place("gpu", mobile ? 108 : 148, mobile ? 108 : 148, 40);
-    }
-    for (i = 0; i < dipCount; i++) {
-      place("dip", mobile ? 54 : 68, mobile ? 86 : 108, 36);
-    }
-    for (i = 0; i < qfpCount; i++) {
-      var s = mobile ? 52 : 64;
-      place("qfp", s, s, 36);
-    }
-    for (i = 0; i < (mobile ? 5 : 9); i++) {
-      place("cap", 16, 16, 20);
-    }
-
-    function addSeg(x1, y1, x2, y2, layer, hue, broken) {
-      var len = dist(x1, y1, x2, y2);
-      if (len < 2) return -1;
-      segments.push({
-        x1: x1,
-        y1: y1,
-        x2: x2,
-        y2: y2,
-        layer: layer,
-        hue: hue,
-        broken: !!broken,
-        revived: 0,
-        heat: 0,
-        len: len
-      });
-      return segments.length - 1;
-    }
-
-    function addPoly(points, layer, hue, brokenChance) {
-      var ids = [];
-      for (var p = 0; p < points.length - 1; p++) {
-        var a = points[p];
-        var b = points[p + 1];
-        var broken = rand() < brokenChance && dist(a[0], a[1], b[0], b[1]) > 28;
-        var id = addSeg(a[0], a[1], b[0], b[1], layer, hue, broken);
-        if (id >= 0) ids.push(id);
+    function occupied(c, r) {
+      for (var n = 0; n < chips.length; n++) {
+        var k = chips[n];
+        if (c >= k.c && c < k.c + k.wc && r >= k.r && r < k.r + k.hr) return true;
       }
-      return ids;
+      return false;
     }
 
-    function chamferRoute(x1, y1, x2, y2, bend) {
-      var pts = [[x1, y1]];
-      var dx = x2 - x1;
-      var dy = y2 - y1;
-      var adx = Math.abs(dx);
-      var ady = Math.abs(dy);
-      var sx = dx === 0 ? 0 : dx > 0 ? 1 : -1;
-      var sy = dy === 0 ? 0 : dy > 0 ? 1 : -1;
-      var c = Math.min(bend, adx * 0.45, ady * 0.45, 18);
+    function mark(c, r, bit, hue) {
+      if (!inb(c, r) || occupied(c, r)) return;
+      var cl = cell(c, r);
+      cl.mask |= bit;
+      cl.hue = hue;
+      cl.kind = "trace";
+    }
 
-      if (adx < 1.5 || ady < 1.5 || c < 4) {
-        if (adx >= ady) {
-          pts.push([x2, y1]);
-          pts.push([x2, y2]);
-        } else {
-          pts.push([x1, y2]);
-          pts.push([x2, y2]);
-        }
-        return pts;
+    var rowStep = mobile ? 5 : 6;
+    var colStep = mobile ? 8 : 10;
+    var r;
+    var c;
+    for (r = 3; r < rows - 2; r += rowStep) {
+      var hue = (r / rowStep) % 2 < 1 ? "cyan" : "magenta";
+      for (c = 1; c < cols - 1; c++) {
+        if (occupied(c, r)) continue;
+        if (rand() < 0.04) continue;
+        mark(c, r, 2 | 8, hue);
       }
-
-      if (adx >= ady) {
-        var midX = x1 + sx * (adx * 0.5);
-        pts.push([midX - sx * c, y1]);
-        pts.push([midX, y1 + sy * c]);
-        pts.push([midX, y2 - sy * c]);
-        pts.push([midX + sx * c, y2]);
-        pts.push([x2, y2]);
-      } else {
-        var midY = y1 + sy * (ady * 0.5);
-        pts.push([x1, midY - sy * c]);
-        pts.push([x1 + sx * c, midY]);
-        pts.push([x2 - sx * c, midY]);
-        pts.push([x2, midY + sy * c]);
-        pts.push([x2, y2]);
+    }
+    for (c = 4; c < cols - 2; c += colStep) {
+      var vhue = (c / colStep) % 2 < 1 ? "magenta" : "cyan";
+      for (r = 1; r < rows - 1; r++) {
+        if (occupied(c, r)) continue;
+        if (rand() < 0.05) continue;
+        mark(c, r, 1 | 4, vhue);
       }
-      return pts;
     }
-
-    var busYs = [];
-    var busXs = [];
-    var rowStep = mobile ? 74 : 92;
-    var colStep = mobile ? 88 : 112;
-    var y;
-    var x;
-    for (y = margin + 16; y < h - margin; y += rowStep) {
-      busYs.push(Math.round(y));
-    }
-    for (x = margin + 16; x < w - margin; x += colStep) {
-      busXs.push(Math.round(x));
-    }
-    if (busXs.length < 2) busXs.push(Math.round(w - margin));
-    if (busYs.length < 2) busYs.push(Math.round(h - margin));
-
-    function runsThroughChip(x1, y1, x2, y2) {
-      var mx = (x1 + x2) * 0.5;
-      var my = (y1 + y2) * 0.5;
-      for (var c = 0; c < chips.length; c++) {
-        var chip = chips[c];
-        if (chip.type === "cap") continue;
-        if (
-          mx > chip.x + 6 &&
-          mx < chip.x + chip.w - 6 &&
-          my > chip.y + 6 &&
-          my < chip.y + chip.h - 6
-        ) {
-          return chip;
+    for (r = 3; r < rows - 4; r += rowStep) {
+      for (c = 4; c < cols - 4; c += colStep) {
+        if (rand() > 0.28) continue;
+        var steps = Math.min(colStep, rowStep);
+        var s;
+        for (s = 0; s < steps; s++) {
+          if (!inb(c + s, r + s) || occupied(c + s, r + s)) break;
+          mark(c + s, r + s, 0, rand() > 0.5 ? "cyan" : "magenta");
+          cell(c + s, r + s).kind = "diag";
+          cell(c + s, r + s).diag = rand() > 0.5 ? "\\" : "/";
+          cell(c + s, r + s).ch = cell(c + s, r + s).diag;
         }
       }
-      return null;
-    }
-
-    var ri;
-    var ci;
-    for (ri = 0; ri < busYs.length; ri++) {
-      var hue = ri % 2 === 0 ? "cyan" : "magenta";
-      var layer = ri % 3 === 0 ? 1 : 0;
-      var yy = busYs[ri];
-      addSeg(margin * 0.35, yy, busXs[0], yy, layer, hue, rand() < 0.12);
-      addSeg(busXs[busXs.length - 1], yy, w - margin * 0.35, yy, layer, hue, rand() < 0.12);
-      for (ci = 0; ci < busXs.length - 1; ci++) {
-        if (rand() < 0.1) continue;
-        var x1 = busXs[ci];
-        var x2 = busXs[ci + 1];
-        var hitH = runsThroughChip(x1, yy, x2, yy);
-        if (hitH) {
-          var dirH = yy < hitH.y + hitH.h / 2 ? -1 : 1;
-          var detY = yy + dirH * 18;
-          addPoly(
-            [
-              [x1, yy],
-              [x1 + 12, detY],
-              [x2 - 12, detY],
-              [x2, yy]
-            ],
-            layer,
-            hue,
-            0.1
-          );
-        } else {
-          addSeg(x1, yy, x2, yy, layer, hue, rand() < 0.15);
-        }
-      }
-    }
-    for (ci = 0; ci < busXs.length; ci++) {
-      var vhue = ci % 2 === 0 ? "magenta" : "cyan";
-      var vlayer = ci % 2 === 0 ? 1 : 0;
-      var xx = busXs[ci];
-      addSeg(xx, margin * 0.35, xx, busYs[0], vlayer, vhue, rand() < 0.1);
-      addSeg(xx, busYs[busYs.length - 1], xx, h - margin * 0.35, vlayer, vhue, rand() < 0.1);
-      for (ri = 0; ri < busYs.length - 1; ri++) {
-        if (rand() < 0.12) continue;
-        var y1 = busYs[ri];
-        var y2 = busYs[ri + 1];
-        var hitV = runsThroughChip(xx, y1, xx, y2);
-        if (hitV) {
-          var dirV = xx < hitV.x + hitV.w / 2 ? -1 : 1;
-          var detX = xx + dirV * 18;
-          addPoly(
-            [
-              [xx, y1],
-              [detX, y1 + 12],
-              [detX, y2 - 12],
-              [xx, y2]
-            ],
-            vlayer,
-            vhue,
-            0.1
-          );
-        } else {
-          addSeg(xx, y1, xx, y2, vlayer, vhue, rand() < 0.12);
-        }
-      }
-    }
-    for (ri = 0; ri < busYs.length - 1; ri++) {
-      for (ci = 0; ci < busXs.length - 1; ci++) {
-        if (rand() > 0.2) continue;
-        var dx1 = busXs[ci];
-        var dy1 = busYs[ri];
-        var dx2 = busXs[ci + 1];
-        var dy2 = busYs[ri + 1];
-        if (runsThroughChip(dx1, dy1, dx2, dy2)) continue;
-        addSeg(dx1, dy1, dx2, dy2, 0, rand() > 0.5 ? "cyan" : "magenta", rand() < 0.08);
-      }
-    }
-
-    function nearestLattice(px, py) {
-      var best = [busXs[0] || px, busYs[0] || py];
-      var bestD = 1e9;
-      var a;
-      var b;
-      for (a = 0; a < busXs.length; a++) {
-        for (b = 0; b < busYs.length; b++) {
-          var d = dist(px, py, busXs[a], busYs[b]);
-          if (d < bestD) {
-            bestD = d;
-            best = [busXs[a], busYs[b]];
-          }
-        }
-      }
-      return best;
     }
 
     for (i = 0; i < chips.length; i++) {
       var chip = chips[i];
-      if (chip.type === "cap") {
-        var capBus = nearestLattice(chip.x + 8, chip.y + 8);
-        addPoly(
-          chamferRoute(chip.x + 8, chip.y + 8, capBus[0], capBus[1], 8),
-          0,
-          chip.hue,
-          0.18
-        );
-        continue;
-      }
-      var anchors = [
-        [chip.x + chip.w / 2, chip.y],
-        [chip.x + chip.w / 2, chip.y + chip.h],
-        [chip.x, chip.y + chip.h / 2],
-        [chip.x + chip.w, chip.y + chip.h / 2]
+      var ports = [
+        [chip.c + (chip.wc >> 1), chip.r - 1, 4],
+        [chip.c + (chip.wc >> 1), chip.r + chip.hr, 1],
+        [chip.c - 1, chip.r + (chip.hr >> 1), 2],
+        [chip.c + chip.wc, chip.r + (chip.hr >> 1), 8]
       ];
-      var stubs = chip.type === "gpu" ? 4 : 3;
-      for (var s = 0; s < stubs; s++) {
-        var a = anchors[s];
-        var target = nearestLattice(a[0], a[1]);
-        addPoly(chamferRoute(a[0], a[1], target[0], target[1], 10), 0, chip.hue, 0.1);
-      }
-    }
-
-    var nodeMap = {};
-    function addNode(x0, y0, segIndex, end) {
-      var k = keyOf(x0, y0);
-      if (!nodeMap[k]) nodeMap[k] = [];
-      nodeMap[k].push({ seg: segIndex, end: end, x: x0, y: y0 });
-    }
-    for (i = 0; i < segments.length; i++) {
-      addNode(segments[i].x1, segments[i].y1, i, 0);
-      addNode(segments[i].x2, segments[i].y2, i, 1);
-    }
-
-    var viaSeen = {};
-    Object.keys(nodeMap).forEach(function (k) {
-      var list = nodeMap[k];
-      if (list.length < 2) return;
-      if (viaSeen[k]) return;
-      viaSeen[k] = true;
-      var sample = list[0];
-      var hue = segments[sample.seg].hue;
-      vias.push({
-        x: sample.x,
-        y: sample.y,
-        r: list.length > 3 ? 3.4 : 2.6,
-        hue: hue,
-        revived: 0,
-        heat: 0
-      });
-    });
-
-    function chipCenter(chip) {
-      return [chip.x + chip.w / 2, chip.y + chip.h / 2];
-    }
-
-    var coreChips = chips.filter(function (c) {
-      return c.type === "gpu" || c.type === "qfp";
-    });
-    if (!coreChips.length) coreChips = chips.slice(0, 1);
-    for (i = 0; i < coreChips.length; i++) {
-      var cc = chipCenter(coreChips[i]);
-      cores.push({
-        x: cc[0],
-        y: cc[1],
-        hue: coreChips[i].hue,
-        chip: coreChips[i],
-        cooldown: 0.15 + rand() * 0.5,
-        ring: 0
-      });
-      coreChips[i].revived = 0.35;
-    }
-
-    function neighbors(segIndex, fromEnd) {
-      var seg = segments[segIndex];
-      var x0 = fromEnd === 0 ? seg.x1 : seg.x2;
-      var y0 = fromEnd === 0 ? seg.y1 : seg.y2;
-      var list = nodeMap[keyOf(x0, y0)] || [];
-      var out = [];
-      for (var n = 0; n < list.length; n++) {
-        if (list[n].seg === segIndex) continue;
-        out.push(list[n]);
-      }
-      return out;
-    }
-
-    function nearestSeg(px, py) {
-      var best = -1;
-      var bestD = 1e9;
-      var bestEnd = 0;
-      for (var s = 0; s < segments.length; s++) {
-        var sg = segments[s];
-        var d1 = dist(px, py, sg.x1, sg.y1);
-        var d2 = dist(px, py, sg.x2, sg.y2);
-        if (d1 < bestD) {
-          bestD = d1;
-          best = s;
-          bestEnd = 0;
-        }
-        if (d2 < bestD) {
-          bestD = d2;
-          best = s;
-          bestEnd = 1;
-        }
-      }
-      return { seg: best, end: bestEnd, d: bestD };
-    }
-
-    var routes = [];
-    for (i = 0; i < cores.length; i++) {
-      var core = cores[i];
-      var near = nearestSeg(core.x, core.y);
-      if (near.seg < 0) continue;
-      var branches = mobile ? 5 : 8;
-      for (var b = 0; b < branches; b++) {
-        var path = [];
-        var used = {};
-        var curSeg = near.seg;
-        var curEnd = near.end;
-          var guard = 0;
-        while (curSeg >= 0 && guard < 28) {
-          guard++;
-          if (used[curSeg]) break;
-          used[curSeg] = true;
-          path.push({ seg: curSeg, fromEnd: curEnd });
-          var opts = neighbors(curSeg, curEnd === 0 ? 1 : 0);
-          if (!opts.length) break;
-          var pick = opts[Math.floor(rand() * opts.length)];
-          curSeg = pick.seg;
-          curEnd = pick.end;
-        }
-        if (path.length >= 2) {
-          routes.push({ steps: path, hue: core.hue, core: i });
+      for (var p = 0; p < ports.length; p++) {
+        var pc = ports[p][0];
+        var pr = ports[p][1];
+        if (!inb(pc, pr) || occupied(pc, pr)) continue;
+        mark(pc, pr, ports[p][2], chip.hue);
+        var guard = 0;
+        while (guard++ < 8) {
+          var best = null;
+          var bestD = 1e9;
+          var dirs = [[1, 0, 2, 8], [-1, 0, 8, 2], [0, 1, 4, 1], [0, -1, 1, 4]];
+          for (var d = 0; d < dirs.length; d++) {
+            var nc = pc + dirs[d][0];
+            var nr = pr + dirs[d][1];
+            if (!inb(nc, nr) || occupied(nc, nr)) continue;
+            if (cell(nc, nr).mask) {
+              best = [nc, nr, dirs[d][2], dirs[d][3]];
+              bestD = 0;
+              break;
+            }
+            var distBus = Math.min(Math.abs(nr % rowStep), Math.abs(nc % colStep));
+            if (distBus < bestD) {
+              bestD = distBus;
+              best = [nc, nr, dirs[d][2], dirs[d][3]];
+            }
+          }
+          if (!best) break;
+          mark(pc, pr, best[2], chip.hue);
+          pc = best[0];
+          pr = best[1];
+          mark(pc, pr, best[3], chip.hue);
+          if (cell(pc, pr).mask && bestD === 0) break;
         }
       }
     }
 
-    for (i = 0; i < segments.length; i++) {
-      var sg0 = segments[i];
-      for (var cix = 0; cix < cores.length; cix++) {
-        var dCore = Math.min(
-          dist(sg0.x1, sg0.y1, cores[cix].x, cores[cix].y),
-          dist(sg0.x2, sg0.y2, cores[cix].x, cores[cix].y)
-        );
-        if (dCore < 140) {
-          sg0.revived = Math.max(sg0.revived, 0.42 * (1 - dCore / 140));
+    function glyphFor(mask, diag, revived, broken) {
+      if (diag) return revived > 0.45 ? (diag === "\\" ? "\\" : "/") : ".";
+      if (broken && revived < 0.5) return randGlyph(mask);
+      var heavy = revived > 0.42;
+      var n = mask & 1;
+      var e = mask & 2;
+      var s = mask & 4;
+      var w = mask & 8;
+      var bits = (n ? 1 : 0) + (e ? 1 : 0) + (s ? 1 : 0) + (w ? 1 : 0);
+      if (bits === 0) return "·";
+      if (e && w && !n && !s) return heavy ? "━" : "─";
+      if (n && s && !e && !w) return heavy ? "┃" : "│";
+      if (e && s && !n && !w) return heavy ? "┏" : "┌";
+      if (w && s && !n && !e) return heavy ? "┓" : "┐";
+      if (e && n && !s && !w) return heavy ? "┗" : "└";
+      if (w && n && !s && !e) return heavy ? "┛" : "┘";
+      if (n && s && e && !w) return heavy ? "┣" : "├";
+      if (n && s && w && !e) return heavy ? "┫" : "┤";
+      if (e && w && s && !n) return heavy ? "┳" : "┬";
+      if (e && w && n && !s) return heavy ? "┻" : "┴";
+      if (bits >= 4) return heavy ? "╋" : "┼";
+      if (e || w) return heavy ? "━" : "─";
+      return heavy ? "┃" : "│";
+    }
+
+    function randGlyph(mask) {
+      if (mask & (2 | 8)) return rand() > 0.5 ? "·" : ".";
+      return ":";
+    }
+
+    var occupiedCells = [];
+    for (r = 0; r < rows; r++) {
+      for (c = 0; c < cols; c++) {
+        var cl = cell(c, r);
+        if (cl.kind === "diag") {
+          cl.broken = rand() < 0.18;
+          if (cl.broken) cl.ch = ".";
+          occupiedCells.push(cl);
+          cl.c = c;
+          cl.r = r;
+          continue;
         }
+        if (!cl.mask) continue;
+        cl.broken = rand() < 0.12;
+        cl.ch = glyphFor(cl.mask, "", 0, cl.broken);
+        cl.c = c;
+        cl.r = r;
+        occupiedCells.push(cl);
       }
+    }
+
+    var cores = [];
+    for (i = 0; i < chips.length; i++) {
+      if (chips[i].kind === "gpu" || chips[i].kind === "ic") {
+        cores.push({
+          chip: chips[i],
+          c: chips[i].c + (chips[i].wc >> 1),
+          r: chips[i].r + (chips[i].hr >> 1),
+          hue: chips[i].hue,
+          cooldown: 0.2 + rand() * 0.8
+        });
+      }
+    }
+    if (!cores.length && chips.length) {
+      cores.push({ chip: chips[0], c: chips[0].c, r: chips[0].r, hue: chips[0].hue, cooldown: 0.3 });
     }
 
     return {
       rand: rand,
+      cols: cols,
+      rows: rows,
+      cw: cw,
+      ch: ch,
+      cells: cells,
+      occupied: occupiedCells,
       chips: chips,
-      segments: segments,
-      vias: vias,
       cores: cores,
-      routes: routes,
       pulses: [],
       packets: [],
       packetTimer: 0,
+      glyphFor: glyphFor,
       w: w,
       h: h
     };
@@ -594,285 +379,53 @@
   function applyStaticRevival() {
     if (!world) return;
     var i;
-    for (i = 0; i < world.segments.length; i++) {
-      var seg = world.segments[i];
-      var midX = (seg.x1 + seg.x2) * 0.5;
-      var t = clamp(midX / Math.max(1, world.w), 0, 1);
-      seg.revived = 0.15 + t * 0.8;
-      seg.heat = 0.25 + t * 0.45;
-    }
-    for (i = 0; i < world.vias.length; i++) {
-      var via = world.vias[i];
-      var vt = clamp(via.x / Math.max(1, world.w), 0, 1);
-      via.revived = 0.2 + vt * 0.75;
-      via.heat = 0.3;
+    for (i = 0; i < world.occupied.length; i++) {
+      var cl = world.occupied[i];
+      var t = clamp(cl.c / Math.max(1, world.cols), 0, 1);
+      cl.revived = 0.12 + t * 0.82;
+      cl.heat = 0.2 + t * 0.4;
+          cl.ch = world.glyphFor(cl.mask, cl.kind === "diag" ? cl.diag : "", cl.revived, cl.broken);
     }
     for (i = 0; i < world.chips.length; i++) {
       var chip = world.chips[i];
-      var ct = clamp((chip.x + chip.w / 2) / Math.max(1, world.w), 0, 1);
-      chip.revived = 0.2 + ct * 0.75;
-      chip.heat = 0.28;
+      chip.revived = 0.2 + clamp((chip.c + chip.wc / 2) / world.cols, 0, 1) * 0.75;
+      chip.heat = 0.25;
     }
   }
 
-  function paintStatic() {
-    if (!staticCtx || !world) return;
-    var g = staticCtx;
-    g.clearRect(0, 0, cssW, cssH);
-
-    g.strokeStyle = "rgba(38, 43, 64, 0.16)";
-    g.lineWidth = 1;
-    var step = 48;
-    var x;
-    var y;
-    g.beginPath();
-    for (x = 0; x <= cssW; x += step) {
-      g.moveTo(x + 0.5, 0);
-      g.lineTo(x + 0.5, cssH);
-    }
-    for (y = 0; y <= cssH; y += step) {
-      g.moveTo(0, y + 0.5);
-      g.lineTo(cssW, y + 0.5);
-    }
-    g.stroke();
-
-    var i;
-    for (i = 0; i < world.segments.length; i++) {
-      drawAgedSegment(g, world.segments[i]);
-    }
-    for (i = 0; i < world.chips.length; i++) {
-      drawChipBody(g, world.chips[i], true);
-    }
-    for (i = 0; i < world.vias.length; i++) {
-      drawVia(g, world.vias[i], true);
-    }
+  function ignite(c, r, amount, hue) {
+    if (c < 0 || r < 0 || c >= world.cols || r >= world.rows) return;
+    var cl = world.cells[r * world.cols + c];
+    if (!cl.kind && !cl.mask) return;
+    cl.revived = clamp(cl.revived + amount, 0, 1);
+    cl.heat = 1;
+    if (hue) cl.hue = hue;
+    cl.ch = world.glyphFor(cl.mask, cl.kind === "diag" ? cl.diag : "", cl.revived, cl.broken && cl.revived < 0.5);
   }
 
-  function drawAgedSegment(g, seg) {
-    var aged = agedOf(seg.layer);
-    var alpha = seg.layer === 1 ? 0.92 : 0.78;
-    g.lineCap = "round";
-    g.lineJoin = "round";
-    g.strokeStyle = rgba(aged, alpha);
-    g.lineWidth = seg.layer === 1 ? 1.35 : 1.7;
-    g.beginPath();
-    if (seg.broken) {
-      var mx = (seg.x1 + seg.x2) * 0.5;
-      var my = (seg.y1 + seg.y2) * 0.5;
-      var dx = seg.x2 - seg.x1;
-      var dy = seg.y2 - seg.y1;
-      var gap = 0.16;
-      g.moveTo(seg.x1, seg.y1);
-      g.lineTo(mx - dx * gap, my - dy * gap);
-      g.moveTo(mx + dx * gap, my + dy * gap);
-      g.lineTo(seg.x2, seg.y2);
-    } else {
-      g.moveTo(seg.x1, seg.y1);
-      g.lineTo(seg.x2, seg.y2);
-    }
-    g.stroke();
-
-    if (seg.layer === 0) {
-      g.strokeStyle = "rgba(92, 70, 50, 0.28)";
-      g.lineWidth = 3.2;
-      g.beginPath();
-      if (seg.broken) {
-        var hx = (seg.x1 + seg.x2) * 0.5;
-        var hy = (seg.y1 + seg.y2) * 0.5;
-        var hdx = seg.x2 - seg.x1;
-        var hdy = seg.y2 - seg.y1;
-        g.moveTo(seg.x1, seg.y1);
-        g.lineTo(hx - hdx * 0.16, hy - hdy * 0.16);
-        g.moveTo(hx + hdx * 0.16, hy + hdy * 0.16);
-        g.lineTo(seg.x2, seg.y2);
-      } else {
-        g.moveTo(seg.x1, seg.y1);
-        g.lineTo(seg.x2, seg.y2);
-      }
-      g.stroke();
-    }
-  }
-
-  function drawChipBody(g, chip, agedPass) {
-    var revived = agedPass ? 0 : chip.revived;
-    var heat = agedPass ? 0 : chip.heat;
-    var neon = neonOf(chip.hue);
-    var border = mix(chip.type === "gpu" ? COPPER : SLATE, neon, revived);
-    var fill = agedPass ? [8, 12, 28] : mix([8, 12, 28], [10, 18, 40], revived * 0.4);
-
-    g.fillStyle = rgba(fill, agedPass ? 0.92 : 0.55 + revived * 0.2);
-    g.strokeStyle = rgba(border, agedPass ? 0.85 : 0.35 + revived * 0.6);
-    g.lineWidth = 1.2 + revived * 0.6;
-
-    if (chip.type === "cap") {
-      g.beginPath();
-      g.arc(chip.x + 8, chip.y + 8, 6.5, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-      g.beginPath();
-      g.strokeStyle = rgba(mix(COPPER, neon, revived), 0.7);
-      g.moveTo(chip.x + 8, chip.y + 2);
-      g.lineTo(chip.x + 8, chip.y + 14);
-      g.stroke();
-      return;
-    }
-
-    roundRect(g, chip.x, chip.y, chip.w, chip.h, chip.type === "dip" ? 2 : 4);
-    g.fill();
-    g.stroke();
-
-    if (chip.type === "dip") {
-      g.fillStyle = rgba(MIDNIGHT, 0.9);
-      g.beginPath();
-      g.arc(chip.x + chip.w / 2, chip.y, 5, 0, Math.PI);
-      g.fill();
-      var pinN = chip.pins;
-      var gap = chip.h / (pinN + 1);
-      var p;
-      for (p = 1; p <= pinN; p++) {
-        var py = chip.y + gap * p;
-        var pinCol = mix(COPPER, neon, revived);
-        g.fillStyle = rgba(pinCol, 0.55 + revived * 0.4);
-        g.fillRect(chip.x - 7, py - 1.6, 7, 3.2);
-        g.fillRect(chip.x + chip.w, py - 1.6, 7, 3.2);
-      }
-      g.fillStyle = rgba(mix(SLATE, neon, revived), 0.8);
-      g.beginPath();
-      g.arc(chip.x + 8, chip.y + 10, 1.7, 0, Math.PI * 2);
-      g.fill();
-    } else if (chip.type === "qfp") {
-      var qn = chip.pins;
-      var q;
-      for (q = 0; q < qn; q++) {
-        var t = (q + 1) / (qn + 1);
-        var pc = rgba(mix(COPPER, neon, revived), 0.6 + revived * 0.35);
-        g.fillStyle = pc;
-        g.fillRect(chip.x + chip.w * t - 1.3, chip.y - 6, 2.6, 6);
-        g.fillRect(chip.x + chip.w * t - 1.3, chip.y + chip.h, 2.6, 6);
-        g.fillRect(chip.x - 6, chip.y + chip.h * t - 1.3, 6, 2.6);
-        g.fillRect(chip.x + chip.w, chip.y + chip.h * t - 1.3, 6, 2.6);
-      }
-      g.strokeStyle = rgba(mix(SLATE, neon, revived), 0.55 + revived * 0.4);
-      g.strokeRect(chip.x + 10, chip.y + 10, chip.w - 20, chip.h - 20);
-    } else if (chip.type === "gpu") {
-      g.strokeStyle = rgba(mix(COPPER, neon, revived), 0.5 + revived * 0.45);
-      g.strokeRect(chip.x + 12, chip.y + 12, chip.w - 24, chip.h - 24);
-      var cols = 6;
-      var rows = 6;
-      var ix;
-      var iy;
-      var inner = 22;
-      var spanX = chip.w - inner * 2;
-      var spanY = chip.h - inner * 2;
-      for (iy = 0; iy < rows; iy++) {
-        for (ix = 0; ix < cols; ix++) {
-          var px = chip.x + inner + (spanX * ix) / (cols - 1);
-          var py = chip.y + inner + (spanY * iy) / (rows - 1);
-          var local = revived * (0.35 + 0.65 * ((ix + iy) / (cols + rows)));
-          var pad = mix(SLATE, ix > 2 ? neon : mix(COPPER, neon, 0.35), local);
-          g.fillStyle = rgba(pad, 0.45 + local * 0.5);
-          g.fillRect(px - 2.1, py - 2.1, 4.2, 4.2);
-        }
-      }
-      var gp;
-      for (gp = 0; gp < 8; gp++) {
-        var gt = (gp + 1) / 9;
-        g.fillStyle = rgba(mix(COPPER, neon, revived), 0.55 + revived * 0.4);
-        g.fillRect(chip.x + chip.w * gt - 1.5, chip.y - 7, 3, 7);
-        g.fillRect(chip.x + chip.w * gt - 1.5, chip.y + chip.h, 3, 7);
-        g.fillRect(chip.x - 7, chip.y + chip.h * gt - 1.5, 7, 3);
-        g.fillRect(chip.x + chip.w, chip.y + chip.h * gt - 1.5, 7, 3);
-      }
-    }
-
-    if (!agedPass && heat > 0.05) {
-      g.strokeStyle = rgba(neon, heat * 0.35);
-      g.lineWidth = 4;
-      roundRect(g, chip.x - 1, chip.y - 1, chip.w + 2, chip.h + 2, 5);
-      g.stroke();
-    }
-  }
-
-  function drawVia(g, via, agedPass) {
-    var revived = agedPass ? 0 : via.revived;
-    var heat = agedPass ? 0 : via.heat;
-    var neon = neonOf(via.hue);
-    var ring = mix(COPPER, neon, revived);
-    g.beginPath();
-    g.arc(via.x, via.y, via.r + (agedPass ? 0 : heat * 1.4), 0, Math.PI * 2);
-    g.fillStyle = rgba(ring, agedPass ? 0.8 : 0.45 + revived * 0.5);
-    g.fill();
-    g.beginPath();
-    g.arc(via.x, via.y, Math.max(1.1, via.r - 1.3), 0, Math.PI * 2);
-    g.fillStyle = rgba(MIDNIGHT, 0.95);
-    g.fill();
-    if (!agedPass && revived > 0.2) {
-      g.beginPath();
-      g.arc(via.x, via.y, via.r + 3 + heat * 3, 0, Math.PI * 2);
-      g.strokeStyle = rgba(neon, 0.12 + heat * 0.35);
-      g.lineWidth = 1.2;
-      g.stroke();
-    }
-  }
-
-  function roundRect(g, x, y, w, h, r) {
-    var rr = Math.min(r, w / 2, h / 2);
-    g.beginPath();
-    g.moveTo(x + rr, y);
-    g.arcTo(x + w, y, x + w, y + h, rr);
-    g.arcTo(x + w, y + h, x, y + h, rr);
-    g.arcTo(x, y + h, x, y, rr);
-    g.arcTo(x, y, x + w, y, rr);
-    g.closePath();
-  }
-
-  function reviveAlong(seg, amount) {
-    seg.revived = clamp(seg.revived + amount, 0, 1);
-    seg.heat = 1;
-    seg.broken = seg.revived > 0.55 ? false : seg.broken;
-  }
-
-  function heatViaNear(x, y, hue) {
-    var i;
-    for (i = 0; i < world.vias.length; i++) {
-      var v = world.vias[i];
-      if (dist(v.x, v.y, x, y) < 8) {
-        v.revived = clamp(v.revived + 0.34, 0, 1);
-        v.heat = 1;
-        v.hue = hue;
-      }
-    }
-  }
-
-  function heatChipNear(x, y) {
+  function igniteChip(c, r) {
     var i;
     for (i = 0; i < world.chips.length; i++) {
-      var c = world.chips[i];
-      var cx = c.x + c.w / 2;
-      var cy = c.y + c.h / 2;
-      if (dist(cx, cy, x, y) < Math.max(c.w, c.h) * 0.85) {
-        c.revived = clamp(c.revived + 0.18, 0, 1);
-        c.heat = Math.max(c.heat, 0.85);
+      var chip = world.chips[i];
+      if (c >= chip.c - 1 && c <= chip.c + chip.wc && r >= chip.r - 1 && r <= chip.r + chip.hr) {
+        chip.revived = clamp(chip.revived + 0.16, 0, 1);
+        chip.heat = 1;
       }
     }
   }
 
-  function spawnPulse(coreIndex) {
-    var options = [];
-    var i;
-    for (i = 0; i < world.routes.length; i++) {
-      if (world.routes[i].core === coreIndex) options.push(world.routes[i]);
-    }
-    if (!options.length) return;
-    var route = options[Math.floor(world.rand() * options.length)];
+  function spawnPulse(core) {
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    var dir = dirs[Math.floor(world.rand() * dirs.length)];
     world.pulses.push({
-      steps: route.steps,
-      hue: route.hue,
-      index: 0,
-      u: 0,
-      speed: 140 + world.rand() * 90
+      c: core.c,
+      r: core.r,
+      dc: dir[0],
+      dr: dir[1],
+      hue: core.hue,
+      life: 18 + Math.floor(world.rand() * 16),
+      step: 0
     });
-    world.cores[coreIndex].ring = 1;
   }
 
   function update(dt) {
@@ -881,242 +434,231 @@
     for (i = 0; i < world.cores.length; i++) {
       var core = world.cores[i];
       core.cooldown -= dt;
-      core.ring = Math.max(0, core.ring - dt * 1.4);
       if (core.cooldown <= 0) {
-        spawnPulse(i);
-        core.cooldown = 0.7 + world.rand() * 1.1;
+        spawnPulse(core);
+        core.cooldown = 0.65 + world.rand() * 1.05;
       }
       if (core.chip) {
-        core.chip.revived = clamp(core.chip.revived + dt * 0.04, 0, 1);
-        core.chip.heat = Math.max(core.chip.heat, 0.35 + Math.sin(performance.now() / 400 + i) * 0.15);
+        core.chip.revived = clamp(core.chip.revived + dt * 0.05, 0, 1);
+        core.chip.heat = Math.max(core.chip.heat, 0.4);
       }
     }
 
     for (i = world.pulses.length - 1; i >= 0; i--) {
       var pulse = world.pulses[i];
-      var travel = pulse.speed * dt;
-      while (travel > 0 && pulse.index < pulse.steps.length) {
-        var step = pulse.steps[pulse.index];
-        var seg = world.segments[step.seg];
-        var remain = (1 - pulse.u) * seg.len;
-        reviveAlong(seg, 0.16);
-        var hx = step.fromEnd === 0 ? seg.x1 + (seg.x2 - seg.x1) * pulse.u : seg.x2 + (seg.x1 - seg.x2) * pulse.u;
-        var hy = step.fromEnd === 0 ? seg.y1 + (seg.y2 - seg.y1) * pulse.u : seg.y2 + (seg.y1 - seg.y2) * pulse.u;
-        heatViaNear(hx, hy, pulse.hue);
-        heatChipNear(hx, hy);
-        if (travel < remain) {
-          pulse.u += travel / seg.len;
-          travel = 0;
-        } else {
-          travel -= remain;
-          reviveAlong(seg, 0.4);
-          pulse.index++;
-          pulse.u = 0;
+      pulse.step += dt * 16;
+      while (pulse.step >= 1 && pulse.life > 0) {
+        pulse.step -= 1;
+        pulse.life -= 1;
+        pulse.c += pulse.dc;
+        pulse.r += pulse.dr;
+        ignite(pulse.c, pulse.r, 0.34, pulse.hue);
+        ignite(pulse.c + pulse.dr, pulse.r + pulse.dc, 0.12, pulse.hue);
+        igniteChip(pulse.c, pulse.r);
+        var cl = pulse.c >= 0 && pulse.r >= 0 && pulse.c < world.cols && pulse.r < world.rows
+          ? world.cells[pulse.r * world.cols + pulse.c]
+          : null;
+        if (!cl || (!cl.mask && cl.kind !== "diag")) {
+          var turned = false;
+          var opts = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (var o = 0; o < opts.length; o++) {
+            var nc = pulse.c + opts[o][0];
+            var nr = pulse.r + opts[o][1];
+            if (nc < 0 || nr < 0 || nc >= world.cols || nr >= world.rows) continue;
+            var ncl = world.cells[nr * world.cols + nc];
+            if (ncl.mask || ncl.kind === "diag") {
+              pulse.dc = opts[o][0];
+              pulse.dr = opts[o][1];
+              turned = true;
+              break;
+            }
+          }
+          if (!turned) pulse.life = 0;
+        } else if (world.rand() < 0.18) {
+          var turn = world.rand() > 0.5 ? 1 : -1;
+          var ndc = pulse.dr * turn;
+          var ndr = -pulse.dc * turn;
+          var tc = pulse.c + ndc;
+          var tr = pulse.r + ndr;
+          if (tc >= 0 && tr >= 0 && tc < world.cols && tr < world.rows) {
+            var tcl = world.cells[tr * world.cols + tc];
+            if (tcl.mask || tcl.kind === "diag") {
+              pulse.dc = ndc;
+              pulse.dr = ndr;
+            }
+          }
         }
       }
-      if (pulse.index >= pulse.steps.length) world.pulses.splice(i, 1);
+      if (pulse.life <= 0) world.pulses.splice(i, 1);
     }
 
-    var decayHeat = Math.exp(-dt * 0.55);
-    var decayRevive = Math.exp(-dt * 0.018);
-    for (i = 0; i < world.segments.length; i++) {
-      var s = world.segments[i];
-      s.heat *= decayHeat;
-      if (s.revived > 0.02) s.revived *= decayRevive;
-    }
-    for (i = 0; i < world.vias.length; i++) {
-      world.vias[i].heat *= decayHeat;
-      if (world.vias[i].revived > 0.02) world.vias[i].revived *= decayRevive;
+    var decayHeat = Math.exp(-dt * 0.7);
+    var decayRev = Math.exp(-dt * 0.02);
+    for (i = 0; i < world.occupied.length; i++) {
+      var cell = world.occupied[i];
+      cell.heat *= decayHeat;
+      if (cell.revived > 0.02) cell.revived *= decayRev;
+      cell.ch = world.glyphFor(
+        cell.mask,
+        cell.kind === "diag" ? cell.diag : "",
+        cell.revived,
+        cell.broken && cell.revived < 0.5
+      );
     }
     for (i = 0; i < world.chips.length; i++) {
       world.chips[i].heat *= decayHeat;
-      if (world.chips[i].revived > 0.08) {
-        world.chips[i].revived = Math.max(0.08, world.chips[i].revived * Math.exp(-dt * 0.01));
+      if (world.chips[i].revived > 0.1) {
+        world.chips[i].revived = Math.max(0.1, world.chips[i].revived * Math.exp(-dt * 0.012));
       }
     }
 
     world.packetTimer -= dt;
     if (world.packetTimer <= 0) {
-      world.packetTimer = 0.18;
+      world.packetTimer = 0.16;
       spawnPacket();
     }
     for (i = world.packets.length - 1; i >= 0; i--) {
       var pk = world.packets[i];
-      var pseg = world.segments[pk.seg];
-      if (!pseg || pseg.revived < 0.25) {
-        world.packets.splice(i, 1);
-        continue;
+      pk.t += dt * pk.speed;
+      if (pk.t >= 1) {
+        pk.t = 0;
+        pk.c += pk.dc;
+        pk.r += pk.dr;
+        pk.life -= 1;
+        var pcl = pk.c >= 0 && pk.r >= 0 && pk.c < world.cols && pk.r < world.rows
+          ? world.cells[pk.r * world.cols + pk.c]
+          : null;
+        if (!pcl || pcl.revived < 0.28 || pk.life <= 0) world.packets.splice(i, 1);
       }
-      pk.u += (pk.speed * dt) / pseg.len;
-      if (pk.u >= 1) world.packets.splice(i, 1);
     }
-    if (world.packets.length > 42) world.packets.splice(0, world.packets.length - 42);
   }
 
   function spawnPacket() {
-    var candidates = [];
+    var live = [];
     var i;
-    for (i = 0; i < world.segments.length; i++) {
-      if (world.segments[i].revived > 0.55 && world.segments[i].len > 18) candidates.push(i);
+    for (i = 0; i < world.occupied.length; i++) {
+      if (world.occupied[i].revived > 0.5) live.push(world.occupied[i]);
     }
-    if (!candidates.length) return;
-    var segIndex = candidates[Math.floor(world.rand() * candidates.length)];
-    var seg = world.segments[segIndex];
+    if (!live.length || world.packets.length > 36) return;
+    var cell = live[Math.floor(world.rand() * live.length)];
+    var horiz = cell.mask & (2 | 8);
     world.packets.push({
-      seg: segIndex,
-      u: 0,
-      dir: world.rand() > 0.5 ? 1 : -1,
-      speed: 46 + world.rand() * 38,
-      hue: seg.hue
+      c: cell.c,
+      r: cell.r,
+      dc: horiz ? (world.rand() > 0.5 ? 1 : -1) : 0,
+      dr: horiz ? 0 : (world.rand() > 0.5 ? 1 : -1),
+      t: 0,
+      speed: 7 + world.rand() * 5,
+      hue: cell.hue,
+      life: 10 + Math.floor(world.rand() * 10),
+      glyph: ["▓", "▒", "░", "●", "◈", "0", "1"][Math.floor(world.rand() * 7)]
     });
   }
 
   function drawFrame() {
     if (!ctx || !world) return;
     ctx.clearRect(0, 0, cssW, cssH);
-    ctx.drawImage(staticLayer, 0, 0, cssW, cssH);
+    ctx.font = (world.ch - 2) + "px 'DejaVu Sans Mono', 'Noto Sans Mono', 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
     var i;
-    for (i = 0; i < world.segments.length; i++) {
-      var seg = world.segments[i];
-      if (seg.revived < 0.04 && seg.heat < 0.04) continue;
-      drawRevivedSegment(seg);
-    }
-    for (i = 0; i < world.chips.length; i++) {
-      if (world.chips[i].revived > 0.05 || world.chips[i].heat > 0.05) {
-        drawChipBody(ctx, world.chips[i], false);
-      }
-    }
-    for (i = 0; i < world.vias.length; i++) {
-      if (world.vias[i].revived > 0.05 || world.vias[i].heat > 0.05) {
-        drawVia(ctx, world.vias[i], false);
-      }
-    }
-    for (i = 0; i < world.cores.length; i++) {
-      drawCore(world.cores[i]);
-    }
+    for (i = 0; i < world.occupied.length; i++) drawCell(world.occupied[i]);
+    for (i = 0; i < world.chips.length; i++) drawChip(world.chips[i]);
     if (!reduced) {
       for (i = 0; i < world.pulses.length; i++) drawPulse(world.pulses[i]);
       for (i = 0; i < world.packets.length; i++) drawPacket(world.packets[i]);
     }
   }
 
-  function drawRevivedSegment(seg) {
-    var neon = neonOf(seg.hue);
-    var aged = agedOf(seg.layer);
-    var col = mix(aged, neon, clamp(seg.revived, 0, 1));
-    var glow = seg.heat * 0.85 + seg.revived * 0.35;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(seg.x1, seg.y1);
-    ctx.lineTo(seg.x2, seg.y2);
-
-    if (glow > 0.08) {
-      ctx.strokeStyle = rgba(neon, 0.08 + glow * 0.16);
-      ctx.lineWidth = 9 + seg.heat * 5;
-      ctx.stroke();
-      ctx.strokeStyle = rgba(neon, 0.16 + glow * 0.22);
-      ctx.lineWidth = 3.4 + seg.heat * 1.6;
+  function drawCell(cl) {
+    var x = cl.c * world.cw + world.cw / 2;
+    var y = cl.r * world.ch + world.ch / 2;
+    var aged = cl.kind === "diag" ? SLATE : COPPER;
+    var neon = neonOf(cl.hue);
+    var col = mix(aged, neon, clamp(cl.revived, 0, 1));
+    var alpha = 0.52 + cl.revived * 0.42 + cl.heat * 0.16;
+    if (cl.revived > 0.2 || cl.heat > 0.15) {
+      ctx.strokeStyle = rgba(neon, 0.05 + cl.heat * 0.18 + cl.revived * 0.08);
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      if (cl.mask & (2 | 8) || cl.kind === "diag") {
+        ctx.moveTo(x - world.cw * 0.55, y);
+        ctx.lineTo(x + world.cw * 0.55, y);
+      }
+      if (cl.mask & (1 | 4)) {
+        ctx.moveTo(x, y - world.ch * 0.55);
+        ctx.lineTo(x, y + world.ch * 0.55);
+      }
       ctx.stroke();
     }
-    ctx.strokeStyle = rgba(col, 0.35 + seg.revived * 0.6);
-    ctx.lineWidth = 1.5 + seg.revived * 0.7;
-    ctx.stroke();
+    ctx.fillStyle = rgba(col, clamp(alpha, 0.18, 0.95));
+    ctx.fillText(cl.ch || "·", x, y);
+    if (cl.heat > 0.55) {
+      ctx.fillStyle = rgba([244, 247, 251], cl.heat * 0.55);
+      ctx.fillText(cl.ch || "·", x, y);
+    }
+  }
 
-    if (seg.heat > 0.45) {
-      ctx.strokeStyle = rgba([241, 245, 249], seg.heat * 0.35);
+  function chipLines(chip) {
+    var live = chip.revived > 0.45;
+    var id = (chip.id < 10 ? "0" : "") + chip.id;
+    if (chip.kind === "gpu") {
+      if (!live) {
+        return ["+------------+", "|GPU" + id + "  0x00  |", "|............|", "|IDLE        |", "+------------+"];
+      }
+      return ["┏━━━━━━━━━━━━┓", "┃GPU" + id + "  [SI]  ┃", "┃◈ ◈ ● ◈ ● ◈ ┃", "┃LOCAL CORE  ┃", "┗━━━━━━━━━━━━┛"];
+    }
+    if (chip.kind === "ic") {
+      if (!live) return ["+------+", "|IC" + id + "  |", "|IDLE  |", "+------+"];
+      return ["┏━━━━━━┓", "┃[SI]" + id + "┃", "┃CORE  ┃", "┗━━━━━━┛"];
+    }
+    if (!live) return ["+--------+", "|IC" + id + "    |", "|0x00    |", "|IDLE    |", "+--------+"];
+    return ["┏━━━━━━━━┓", "┃[SI]" + id + "  ┃", "┃CORE    ┃", "┃LOCAL   ┃", "┗━━━━━━━━┛"];
+  }
+
+  function drawChip(chip) {
+    var lines = chipLines(chip);
+    var neon = neonOf(chip.hue);
+    var aged = chip.kind === "gpu" ? COPPER : GUNMETAL;
+    var col = mix(aged, neon, clamp(chip.revived, 0, 1));
+    var x0 = chip.c * world.cw;
+    var y0 = chip.r * world.ch;
+    ctx.fillStyle = rgba(VOID, 0.72);
+    ctx.fillRect(x0 - 1, y0 - 1, chip.wc * world.cw + 2, lines.length * world.ch + 2);
+    if (chip.revived > 0.25 || chip.heat > 0.2) {
+      ctx.strokeStyle = rgba(neon, 0.12 + chip.heat * 0.28);
       ctx.lineWidth = 1;
-      ctx.stroke();
+      ctx.strokeRect(x0 - 1, y0 - 1, chip.wc * world.cw + 2, lines.length * world.ch + 2);
     }
-  }
-
-  function drawCore(core) {
-    var neon = neonOf(core.hue);
-    var pulse = reduced ? 0.7 : 0.55 + Math.sin(performance.now() / 320) * 0.25;
-    ctx.beginPath();
-    ctx.arc(core.x, core.y, 7, 0, Math.PI * 2);
-    ctx.fillStyle = rgba(neon, 0.18 + pulse * 0.2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(core.x, core.y, 3.2, 0, Math.PI * 2);
-    ctx.fillStyle = rgba(neon, 0.95);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(core.x, core.y, 11 + core.ring * 16, 0, Math.PI * 2);
-    ctx.strokeStyle = rgba(neon, 0.25 + core.ring * 0.45);
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-  }
-
-  function pulsePoint(pulse) {
-    if (pulse.index >= pulse.steps.length) return null;
-    var step = pulse.steps[pulse.index];
-    var seg = world.segments[step.seg];
-    var u = pulse.u;
-    var x = step.fromEnd === 0 ? seg.x1 + (seg.x2 - seg.x1) * u : seg.x2 + (seg.x1 - seg.x2) * u;
-    var y = step.fromEnd === 0 ? seg.y1 + (seg.y2 - seg.y1) * u : seg.y2 + (seg.y1 - seg.y2) * u;
-    return { x: x, y: y, seg: seg, step: step };
+    ctx.fillStyle = rgba(col, 0.62 + chip.revived * 0.34);
+    var li;
+    for (li = 0; li < lines.length; li++) {
+      var text = lines[li];
+      var ci;
+      for (ci = 0; ci < text.length; ci++) {
+        ctx.fillText(text.charAt(ci), x0 + ci * world.cw + world.cw / 2, y0 + li * world.ch + world.ch / 2);
+      }
+    }
   }
 
   function drawPulse(pulse) {
-    var pt = pulsePoint(pulse);
-    if (!pt) return;
+    var x = pulse.c * world.cw + world.cw / 2;
+    var y = pulse.r * world.ch + world.ch / 2;
     var neon = neonOf(pulse.hue);
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, 7.5, 0, Math.PI * 2);
-    ctx.fillStyle = rgba(neon, 0.22);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, 3.1, 0, Math.PI * 2);
-    ctx.fillStyle = rgba([241, 245, 249], 0.95);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, 2.1, 0, Math.PI * 2);
-    ctx.fillStyle = rgba(neon, 1);
-    ctx.fill();
-
-    var trail = 0.18;
-    var step = pt.step;
-    var seg = pt.seg;
-    var u0 = Math.max(0, pulse.u - trail);
-    var x0 = step.fromEnd === 0 ? seg.x1 + (seg.x2 - seg.x1) * u0 : seg.x2 + (seg.x1 - seg.x2) * u0;
-    var y0 = step.fromEnd === 0 ? seg.y1 + (seg.y2 - seg.y1) * u0 : seg.y2 + (seg.y1 - seg.y2) * u0;
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(pt.x, pt.y);
-    ctx.strokeStyle = rgba(neon, 0.85);
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = "round";
-    ctx.stroke();
+    ctx.fillStyle = rgba(neon, 0.95);
+    ctx.fillText("◈", x, y);
+    ctx.fillStyle = "rgba(244,247,251,0.9)";
+    ctx.fillText("·", x, y);
   }
 
   function drawPacket(pk) {
-    var seg = world.segments[pk.seg];
-    var u = pk.dir === 1 ? pk.u : 1 - pk.u;
-    var x = seg.x1 + (seg.x2 - seg.x1) * u;
-    var y = seg.y1 + (seg.y2 - seg.y1) * u;
-    var neon = neonOf(pk.hue);
-    var tx = seg.x2 - seg.x1;
-    var ty = seg.y2 - seg.y1;
-    var len = seg.len || 1;
-    var nx = (tx / len) * pk.dir;
-    var ny = (ty / len) * pk.dir;
-    ctx.beginPath();
-    ctx.moveTo(x - nx * 8, y - ny * 8);
-    ctx.lineTo(x, y);
-    ctx.strokeStyle = rgba(neon, 0.55);
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    ctx.fillStyle = rgba(neon, 0.95);
-    ctx.fillRect(x - 1.7, y - 1.7, 3.4, 3.4);
-    ctx.fillStyle = "rgba(241,245,249,0.9)";
-    ctx.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
+    var x = (pk.c + pk.dc * pk.t) * world.cw + world.cw / 2;
+    var y = (pk.r + pk.dr * pk.t) * world.ch + world.ch / 2;
+    ctx.fillStyle = rgba(neonOf(pk.hue), 0.95);
+    ctx.fillText(pk.glyph, x, y);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
-  } else {
-    mount();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
 })();

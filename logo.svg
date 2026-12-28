@@ -1,35 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="lg-title lg-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 250" role="img" aria-labelledby="lg-title lg-desc" class="ausie-mark">
   <title id="lg-title">AU/SIE</title>
-  <desc id="lg-desc">Reclaimed hardware turning from weathered copper into luminous circuitry, with SI/AI agent nodes running across the chip.</desc>
+  <desc id="lg-desc">A faceted circuit silhouette of Australia and Tasmania, unfolding from weathered copper in the west into luminous cyan and magenta pathways, with SI/AI agent nodes.</desc>
   <defs>
     <linearGradient id="lg-seam" x1="0" y1="1" x2="1" y2="0">
       <stop offset="0" stop-color="#5c4632"/>
-      <stop offset="0.42" stop-color="#5c4632"/>
-      <stop offset="0.58" stop-color="#00e5ff"/>
+      <stop offset="0.42" stop-color="#8a8178"/>
+      <stop offset="0.55" stop-color="#00e5ff"/>
       <stop offset="1" stop-color="#ff2bd6"/>
     </linearGradient>
     <linearGradient id="lg-slash" x1="0" y1="1" x2="1" y2="0">
       <stop offset="0" stop-color="#00e5ff"/>
       <stop offset="1" stop-color="#ff2bd6"/>
     </linearGradient>
-    <linearGradient id="lg-die" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1a1612"/>
-      <stop offset="0.46" stop-color="#12182c"/>
-      <stop offset="1" stop-color="#071428"/>
+    <linearGradient id="lg-land" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16120e"/>
+      <stop offset="0.48" stop-color="#0b0e14"/>
+      <stop offset="1" stop-color="#07141a"/>
     </linearGradient>
-    <filter id="lg-glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="1.8" result="b"/>
-      <feMerge>
-        <feMergeNode in="b"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <linearGradient id="lg-sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00e5ff" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#00e5ff" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#ff2bd6" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ff2bd6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lg-sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="lg-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <clipPath id="lg-old">
-      <polygon points="28,18 118,18 62,206 28,206"/>
+    <clipPath id="lg-west"><rect x="0" y="0" width="108" height="250"/></clipPath>
+    <clipPath id="lg-east"><rect x="108" y="0" width="130" height="250"/></clipPath>
+    <clipPath id="lg-monolith">
+      <path d="M132.5 18.7 L136.6 25.7 L143.1 35.8 L145.4 43.9 L148.9 53.2 L154.3 58.1 L158.1 61.3 L164.3 70.2 L170.5 77.9 L173.5 86.4 L175.1 91.7 L173.2 98.2 L170.8 105.5 L166.2 112.8 L162.0 120.5 L161.2 127.3 L154.7 128.6 L147.4 133.6 L142.0 131.8 L136.6 132.8 L128.9 131.0 L122.7 129.6 L121.6 123.7 L116.9 119.7 L115.4 116.0 L113.5 118.4 L110.8 116.8 L107.3 116.4 L104.2 115.6 L99.6 109.9 L90.0 103.9 L76.5 104.7 L65.0 106.7 L54.2 112.8 L41.9 114.8 L37.6 117.6 L29.2 114.8 L26.5 111.6 L29.2 104.7 L24.9 92.1 L20.3 81.2 L19.5 74.7 L22.6 64.6 L23.4 63.8 L33.0 59.3 L40.3 57.7 L51.5 52.4 L54.2 48.4 L56.9 41.9 L63.0 41.5 L70.7 33.0 L79.6 35.4 L82.3 30.6 L87.3 25.7 L93.8 24.1 L101.5 24.5 L108.9 24.9 L110.8 30.6 L111.9 38.7 L116.9 43.5 L122.0 45.9 L126.6 42.7 L128.9 35.4 L130.0 26.5 L131.2 20.8 Z"/>
+      <path d="M140.4 140.3 L145.8 139.9 L153.5 141.1 L154.7 145.6 L153.1 151.2 L148.1 152.1 L142.0 150.4 L140.8 145.6 Z"/>
     </clipPath>
-    <clipPath id="lg-new">
-      <polygon points="118,18 204,18 204,206 62,206"/>
-    </clipPath>
+    <clipPath id="lg-word"><rect x="236" y="62" width="500" height="120"/></clipPath>
     <style>
       @font-face {
         font-family: "Space Grotesk";
@@ -37,161 +46,74 @@
         font-weight: 400 700;
         font-style: normal;
       }
-      .lg-agent { transform-box: fill-box; transform-origin: center; animation: lg-pulse 2.6s ease-in-out infinite; }
-      .lg-agent-b { animation-delay: 0.45s; }
-      .lg-agent-c { animation-delay: 0.9s; }
-      .lg-agent-d { animation-delay: 1.35s; }
-      .lg-flow { stroke-dasharray: 7 11; animation: lg-flow 4.8s linear infinite; }
-      .lg-spark { animation: lg-spark 3.2s ease-in-out infinite; }
-      @keyframes lg-pulse {
-        0%, 100% { opacity: 0.55; }
-        50% { opacity: 1; }
-      }
-      @keyframes lg-flow { to { stroke-dashoffset: -72; } }
-      @keyframes lg-spark {
-        0%, 100% { opacity: 0.35; }
-        50% { opacity: 1; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .lg-agent, .lg-flow, .lg-spark { animation: none; }
-      }
     </style>
   </defs>
 
-  <!-- Package -->
-  <rect x="28" y="22" width="176" height="176" rx="8" fill="#080f24" stroke="#3a3148" stroke-width="1.6"/>
-  <rect x="34" y="28" width="164" height="164" rx="5" fill="none" stroke="url(#lg-seam)" stroke-width="1.2" opacity="0.85"/>
+  <path d="M132.5 18.7 L136.6 25.7 L143.1 35.8 L145.4 43.9 L148.9 53.2 L154.3 58.1 L158.1 61.3 L164.3 70.2 L170.5 77.9 L173.5 86.4 L175.1 91.7 L173.2 98.2 L170.8 105.5 L166.2 112.8 L162.0 120.5 L161.2 127.3 L154.7 128.6 L147.4 133.6 L142.0 131.8 L136.6 132.8 L128.9 131.0 L122.7 129.6 L121.6 123.7 L116.9 119.7 L115.4 116.0 L113.5 118.4 L110.8 116.8 L107.3 116.4 L104.2 115.6 L99.6 109.9 L90.0 103.9 L76.5 104.7 L65.0 106.7 L54.2 112.8 L41.9 114.8 L37.6 117.6 L29.2 114.8 L26.5 111.6 L29.2 104.7 L24.9 92.1 L20.3 81.2 L19.5 74.7 L22.6 64.6 L23.4 63.8 L33.0 59.3 L40.3 57.7 L51.5 52.4 L54.2 48.4 L56.9 41.9 L63.0 41.5 L70.7 33.0 L79.6 35.4 L82.3 30.6 L87.3 25.7 L93.8 24.1 L101.5 24.5 L108.9 24.9 L110.8 30.6 L111.9 38.7 L116.9 43.5 L122.0 45.9 L126.6 42.7 L128.9 35.4 L130.0 26.5 L131.2 20.8 Z" fill="url(#lg-land)" stroke="url(#lg-seam)" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M140.4 140.3 L145.8 139.9 L153.5 141.1 L154.7 145.6 L153.1 151.2 L148.1 152.1 L142.0 150.4 L140.8 145.6 Z" fill="url(#lg-land)" stroke="url(#lg-seam)" stroke-width="1.6" stroke-linejoin="round"/>
 
-  <!-- Aged pins, left and lower-left -->
-  <g fill="#5c4632" stroke="#3d2e22" stroke-width="0.6">
-    <rect x="12" y="46" width="18" height="7" rx="1"/>
-    <rect x="12" y="66" width="18" height="7" rx="1"/>
-    <rect x="12" y="86" width="18" height="7" rx="1"/>
-    <rect x="12" y="106" width="18" height="7" rx="1"/>
-    <rect x="12" y="126" width="18" height="7" rx="1"/>
-    <rect x="12" y="146" width="18" height="7" rx="1"/>
-    <rect x="12" y="166" width="18" height="7" rx="1"/>
-    <rect x="48" y="196" width="7" height="16" rx="1"/>
-    <rect x="68" y="196" width="7" height="16" rx="1"/>
-    <rect x="48" y="8" width="7" height="16" rx="1"/>
-    <rect x="68" y="8" width="7" height="16" rx="1"/>
-  </g>
-
-  <!-- Reborn pins, right and upper-right -->
-  <g filter="url(#lg-glow)">
-    <g fill="#00e5ff">
-      <rect x="202" y="46" width="18" height="7" rx="1"/>
-      <rect x="202" y="86" width="18" height="7" rx="1"/>
-      <rect x="202" y="126" width="18" height="7" rx="1"/>
-      <rect x="202" y="166" width="18" height="7" rx="1"/>
-      <rect x="148" y="8" width="7" height="16" rx="1"/>
-      <rect x="168" y="8" width="7" height="16" rx="1"/>
-    </g>
-    <g fill="#ff2bd6">
-      <rect x="202" y="66" width="18" height="7" rx="1"/>
-      <rect x="202" y="106" width="18" height="7" rx="1"/>
-      <rect x="202" y="146" width="18" height="7" rx="1"/>
-      <rect x="128" y="196" width="7" height="16" rx="1"/>
-      <rect x="148" y="196" width="7" height="16" rx="1"/>
-      <rect x="168" y="196" width="7" height="16" rx="1"/>
-      <rect x="108" y="8" width="7" height="16" rx="1"/>
-      <rect x="128" y="8" width="7" height="16" rx="1"/>
-    </g>
-  </g>
-
-  <!-- Silicon die -->
-  <rect x="50" y="44" width="132" height="132" rx="3" fill="url(#lg-die)" stroke="#262b40" stroke-width="1.2"/>
-
-  <!-- Weathered traces on the old half -->
-  <g clip-path="url(#lg-old)" fill="none" stroke-linecap="square" stroke-linejoin="miter">
-    <path d="M58 62 H86 L96 72 H118" stroke="#5c4632" stroke-width="1.7"/>
-    <path d="M58 92 H78 L88 102 V128" stroke="#5c4632" stroke-width="1.5"/>
-    <path d="M58 148 H92 L102 138 H120" stroke="#262b40" stroke-width="1.6"/>
-    <path d="M70 58 V78" stroke="#5c4632" stroke-width="1.4"/>
-    <path d="M104 150 V168 H78" stroke="#5c4632" stroke-width="1.4"/>
+  <g clip-path="url(#lg-west)" fill="none" stroke-linecap="square">
+    <path class="lg-aged-trace" d="M42 78 H68 L78 90 V108" stroke="#5c4632" stroke-width="1.45"/>
+    <path class="lg-aged-trace" d="M40 112 H64 L74 122" stroke="#5c4632" stroke-width="1.35"/>
+    <path class="lg-aged-trace" d="M58 52 H82 L92 62" stroke="#6a5644" stroke-width="1.25"/>
+    <path class="lg-aged-trace" d="M54 96 V118" stroke="#5c4632" stroke-width="1.25"/>
     <g fill="#5c4632" stroke="none">
-      <circle cx="86" cy="62" r="2.1"/>
-      <circle cx="78" cy="92" r="2.1"/>
-      <circle cx="92" cy="148" r="2.1"/>
-      <circle cx="70" cy="78" r="1.8"/>
+      <circle cx="68" cy="78" r="1.9"/>
+      <circle cx="64" cy="112" r="1.9"/>
+      <circle cx="82" cy="52" r="1.7"/>
     </g>
-    <!-- DIP footprint -->
-    <g fill="#5c4632">
-      <rect x="64" y="108" width="5" height="3"/>
-      <rect x="64" y="116" width="5" height="3"/>
-      <rect x="64" y="124" width="5" height="3"/>
-      <rect x="64" y="132" width="5" height="3"/>
-      <rect x="86" y="108" width="5" height="3"/>
-      <rect x="86" y="116" width="5" height="3"/>
-      <rect x="86" y="124" width="5" height="3"/>
-      <rect x="86" y="132" width="5" height="3"/>
-    </g>
-    <rect x="70" y="110" width="15" height="24" fill="none" stroke="#5c4632" stroke-width="1"/>
   </g>
 
-  <!-- Reborn traces on the new half -->
-  <g clip-path="url(#lg-new)" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#lg-glow)">
-    <path class="lg-flow" d="M112 62 H142 L152 72 H174" stroke="#00e5ff" stroke-width="1.8"/>
-    <path class="lg-flow" d="M118 96 H150 L160 86 H174" stroke="#ff2bd6" stroke-width="1.7"/>
-    <path class="lg-flow" d="M108 150 H138 L150 162 H174" stroke="#00e5ff" stroke-width="1.7"/>
-    <path d="M160 58 V78" stroke="#00e5ff" stroke-width="1.5"/>
-    <path d="M146 118 V142" stroke="#ff2bd6" stroke-width="1.5"/>
-    <!-- GPU pad grid -->
+  <g class="lg-ignite" clip-path="url(#lg-east)" fill="none" stroke-linecap="round" filter="url(#lg-glow)">
+    <path d="M116 62 H138 L148 52 H164" stroke="#00e5ff" stroke-width="1.55"/>
+    <path d="M118 96 H142 L152 108 H168" stroke="#ff2bd6" stroke-width="1.45"/>
+    <path d="M122 124 H146 L154 134" stroke="#00e5ff" stroke-width="1.4"/>
+    <path d="M142 148 H156" stroke="#ff2bd6" stroke-width="1.35"/>
     <g fill="#00e5ff" stroke="none">
-      <rect x="132" y="108" width="5" height="5"/>
-      <rect x="142" y="108" width="5" height="5"/>
-      <rect x="152" y="108" width="5" height="5"/>
-      <rect x="162" y="108" width="5" height="5"/>
-      <rect x="132" y="118" width="5" height="5" fill="#ff2bd6"/>
-      <rect x="142" y="118" width="5" height="5"/>
-      <rect x="152" y="118" width="5" height="5" fill="#ff2bd6"/>
-      <rect x="162" y="118" width="5" height="5"/>
-      <rect x="132" y="128" width="5" height="5"/>
-      <rect x="142" y="128" width="5" height="5" fill="#ff2bd6"/>
-      <rect x="152" y="128" width="5" height="5"/>
-      <rect x="162" y="128" width="5" height="5"/>
-    </g>
-    <g fill="#00e5ff" stroke="none">
-      <circle cx="142" cy="62" r="2.3"/>
-      <circle cx="150" cy="96" r="2.3" fill="#ff2bd6"/>
-      <circle cx="138" cy="150" r="2.3"/>
+      <rect x="128" y="78" width="4.2" height="4.2"/>
+      <rect x="136" y="78" width="4.2" height="4.2"/>
+      <rect x="144" y="78" width="4.2" height="4.2"/>
+      <rect x="128" y="86" width="4.2" height="4.2" fill="#ff2bd6"/>
+      <rect x="136" y="86" width="4.2" height="4.2"/>
+      <rect x="144" y="86" width="4.2" height="4.2"/>
     </g>
   </g>
 
-  <!-- Diagonal revival seam -->
-  <path d="M58 168 L174 52" fill="none" stroke="url(#lg-seam)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M36 128 L108 86 L166 40" fill="none" stroke="url(#lg-seam)" stroke-width="1.9" clip-path="url(#lg-monolith)"/>
 
-  <!-- SI/AI agent nodes running across the chip -->
-  <g fill="none" stroke-linecap="round">
-    <path class="lg-flow" d="M78 132 L104 108 L132 96 L158 78" stroke="#7dd3fc" stroke-width="1.1" opacity="0.9"/>
-  </g>
   <g class="lg-agent">
-    <circle cx="78" cy="132" r="5.2" fill="#5c4632" opacity="0.9"/>
-    <circle cx="78" cy="132" r="2.2" fill="#c4b5a0"/>
+    <circle cx="32.2" cy="103.0" r="3.8" fill="#3a3028"/>
+    <circle cx="32.2" cy="103.0" r="1.7" fill="#c4b5a0"/>
   </g>
-  <g class="lg-agent lg-agent-b" filter="url(#lg-glow)">
-    <circle cx="104" cy="108" r="5.4" fill="#0b3a48"/>
-    <circle cx="104" cy="108" r="2.4" fill="#00e5ff"/>
+  <g class="lg-agent" filter="url(#lg-glow)">
+    <circle cx="117.3" cy="116.8" r="4.1" fill="#08323c"/>
+    <circle cx="117.3" cy="116.8" r="1.9" fill="#00e5ff"/>
   </g>
-  <g class="lg-agent lg-agent-c" filter="url(#lg-glow)">
-    <circle cx="132" cy="96" r="5.6" fill="#3a1034"/>
-    <circle cx="132" cy="96" r="2.5" fill="#ff2bd6"/>
+  <g class="lg-agent" filter="url(#lg-glow)">
+    <circle cx="155.4" cy="64.6" r="4.2" fill="#3a1030"/>
+    <circle cx="155.4" cy="64.6" r="2" fill="#ff2bd6"/>
   </g>
-  <g class="lg-agent lg-agent-d" filter="url(#lg-glow)">
-    <circle cx="158" cy="78" r="5.4" fill="#0b3a48"/>
-    <circle cx="158" cy="78" r="2.4" fill="#00e5ff"/>
+  <g class="lg-agent" filter="url(#lg-glow)">
+    <circle cx="163.1" cy="109.1" r="4" fill="#08323c"/>
+    <circle cx="163.1" cy="109.1" r="1.8" fill="#00e5ff"/>
   </g>
-  <g class="lg-spark" filter="url(#lg-glow)" stroke="#f1f5f9" stroke-width="0.8">
-    <path d="M158 70 V74 M158 82 V86 M150 78 H154 M162 78 H166"/>
+  <g class="lg-agent" filter="url(#lg-glow)">
+    <circle cx="148.9" cy="145.6" r="3.5" fill="#3a1030"/>
+    <circle cx="148.9" cy="145.6" r="1.6" fill="#ff2bd6"/>
+  </g>
+  <circle class="lg-runner" cx="32.2" cy="103.0" r="2.2" fill="#f8fafc"/>
+
+  <g class="lg-sweep" clip-path="url(#lg-monolith)">
+    <rect x="-60" y="8" width="58" height="190" fill="url(#lg-sweep)"/>
   </g>
 
-  <!-- Wordmark -->
-  <text x="228" y="148" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="92" font-weight="600" letter-spacing="-2">
-    <tspan fill="#f1f5f9">AU</tspan><tspan fill="url(#lg-slash)">/</tspan><tspan fill="#f1f5f9">SIE</tspan>
+  <text x="248" y="148" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="92" font-weight="600" letter-spacing="-3">
+    <tspan fill="#f4f7fb">AU</tspan><tspan fill="url(#lg-slash)">/</tspan><tspan fill="#f4f7fb">SIE</tspan>
   </text>
-
-  <!-- Underline energy trace -->
-  <path d="M236 178 H430 L448 190 H628" fill="none" stroke="url(#lg-slash)" stroke-width="1.6" opacity="0.9"/>
-  <circle cx="430" cy="178" r="2.4" fill="#00e5ff"/>
-  <circle cx="448" cy="190" r="2.4" fill="#ff2bd6"/>
+  <g class="lg-sheen" clip-path="url(#lg-word)">
+    <rect x="220" y="62" width="36" height="100" fill="url(#lg-sheen)" opacity="0"/>
+  </g>
+  <path d="M248 170 H470 L488 182 H700" fill="none" stroke="url(#lg-slash)" stroke-width="1.5" opacity="0.85"/>
+  <circle cx="470" cy="170" r="2.3" fill="#00e5ff"/>
+  <circle cx="488" cy="182" r="2.3" fill="#ff2bd6"/>
 </svg>
