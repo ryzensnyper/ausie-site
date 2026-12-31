@@ -1,4 +1,4 @@
-/* Animated backgrounds for phosphor, orbit, and copper themes. */
+/* Animated backgrounds for phosphor, orbit, copper, and tensorfold themes. */
 (function () {
   "use strict";
 
@@ -220,11 +220,54 @@
     ctx.beginPath(); ctx.moveTo(W * 0.9, H - 40); ctx.lineTo(W * 0.96, H - 40); ctx.stroke();
   }
 
+  function paintTensorfold(t) {
+    var W = cssW, H = cssH;
+    ctx.fillStyle = "#06060d";
+    ctx.fillRect(0, 0, W, H);
+    var g1 = ctx.createRadialGradient(W * 0.78, H * 0.38, 20, W * 0.78, H * 0.38, Math.max(W, H) * 0.46);
+    g1.addColorStop(0, "rgba(139,92,246,0.22)");
+    g1.addColorStop(0.5, "rgba(20,184,166,0.08)");
+    g1.addColorStop(1, "rgba(6,6,13,0)");
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+    var g2 = ctx.createRadialGradient(W * 0.18, H * 0.72, 10, W * 0.18, H * 0.72, Math.max(W, H) * 0.32);
+    g2.addColorStop(0, "rgba(45,212,191,0.12)");
+    g2.addColorStop(1, "rgba(45,212,191,0)");
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    var i, x, y;
+    for (i = 0; i < (W < 720 ? 48 : 90); i++) {
+      x = hash(i, 11) * W;
+      y = hash(i, 29) * H;
+      var tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.4 + i));
+      ctx.fillStyle = i % 3 === 0 ? "rgba(196,181,253," + (0.18 + tw * 0.45).toFixed(3) + ")" : "rgba(94,234,212," + (0.12 + tw * 0.38).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(x, y, i % 5 === 0 ? 1.4 : 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.translate(W * 0.74, H * 0.5);
+    ctx.rotate(-0.18 + Math.sin(t * 0.2) * 0.04);
+    ctx.strokeStyle = "rgba(167,139,250,0.16)";
+    ctx.lineWidth = 1;
+    for (i = 0; i < 7; i++) {
+      var a0 = (i / 7) * Math.PI * 2 + t * 0.08;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * 70, Math.sin(a0) * 42);
+      ctx.lineTo(Math.cos(a0 + 0.7) * 210, Math.sin(a0 + 0.7) * 118);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawFrame(t) {
     if (!ctx) return;
     if (theme === "phosphor") paintPhosphor(t);
     else if (theme === "orbit") paintOrbit(t);
     else if (theme === "copper") paintCopper(t);
+    else if (theme === "tensorfold") paintTensorfold(t);
   }
 
   function resize() {
@@ -262,7 +305,7 @@
 
   function sync() {
     theme = currentTheme();
-    var active = theme === "phosphor" || theme === "orbit" || theme === "copper";
+    var active = theme === "phosphor" || theme === "orbit" || theme === "copper" || theme === "tensorfold";
     canvas.style.display = active ? "block" : "none";
     if (!active) {
       stop();
