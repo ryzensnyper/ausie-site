@@ -1,19 +1,14 @@
-/* Live AU/SIE theme selector: phosphor, orbit, copper, obsidian. */
+/* Live AU/SIE theme selector: phosphor, orbit, copper, obsidian, tensorfold. */
 (function () {
   "use strict";
 
-  var THEMES = ["phosphor", "orbit", "copper", "obsidian"];
-  var LABELS = {
-    phosphor: "Phosphor Storm",
-    orbit: "Edge Orbit",
-    copper: "Copper Revival",
-    obsidian: "Obsidian ASCII"
-  };
+  var THEMES = ["phosphor", "orbit", "copper", "obsidian", "tensorfold"];
   var COLORS = {
     phosphor: "#040706",
     orbit: "#03050C",
     copper: "#09090B",
-    obsidian: "#020308"
+    obsidian: "#020308",
+    tensorfold: "#06060d"
   };
 
   function allowed(name) {
@@ -38,10 +33,6 @@
   function setFavicon(theme) {
     var link = document.getElementById("favicon");
     if (!link) return;
-    if (theme === "obsidian") {
-      link.href = "favicon.svg";
-      return;
-    }
     var svg = window.AusieLogos && AusieLogos.faviconSvg(theme);
     if (!svg) return;
     link.href = "data:image/svg+xml," + encodeURIComponent(svg);
@@ -50,24 +41,6 @@
   function setMeta(theme) {
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", COLORS[theme] || COLORS.phosphor);
-  }
-
-  function renderLogos(theme) {
-    var headerSlot = document.getElementById("header-theme-logo");
-    var heroSlot = document.getElementById("hero-theme-logo");
-    var footerSlot = document.getElementById("footer-theme-logo");
-    if (!window.AusieLogos) return;
-    if (theme === "obsidian") {
-      if (headerSlot) headerSlot.innerHTML = "";
-      if (heroSlot) heroSlot.innerHTML = "";
-      if (footerSlot) footerSlot.innerHTML = "";
-      return;
-    }
-    var make = AusieLogos[theme];
-    if (!make) return;
-    if (headerSlot) headerSlot.innerHTML = make({ caption: false, markOnly: true, uid: "hdr" });
-    if (heroSlot) heroSlot.innerHTML = make({ caption: false, markOnly: false, uid: "hero" });
-    if (footerSlot) footerSlot.innerHTML = make({ caption: false, markOnly: true, uid: "ftr" });
   }
 
   function syncButtons(theme) {
@@ -82,7 +55,6 @@
   function apply(theme, save) {
     if (!allowed(theme)) theme = "phosphor";
     document.documentElement.setAttribute("data-theme", theme);
-    renderLogos(theme);
     setFavicon(theme);
     setMeta(theme);
     syncButtons(theme);
