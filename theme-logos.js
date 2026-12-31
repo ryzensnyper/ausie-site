@@ -2,7 +2,24 @@
 (function (global) {
   "use strict";
 
-  function faviconSvg(theme) {
+  function animalFavicon(theme) {
+    if (theme === "phosphor") {
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#030805"/><path d="M3 34c8 0 14-1 19-2 4-3 8-7 13-10 1 3 1 5 2 7 1-3 3-6 5-8 1 3 2 6 2 8 4 1 7 2 9 4 1 1 0 2-2 3-3 0-5 1-7 2 1 2 1 3-1 3-3 0-5-1-7 0-3 1-7 1-11 0-2 2-5 2-8 1 0 2-1 3-3 3-2 0-3-1-2-3-5 0-10 0-14-1-1 0-1-2 1-2 2-1 5-1 7-2-3 0-6 0-8-1z" fill="rgba(84,255,143,0.16)" stroke="#54ff8f" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 45c9 3 19 3 29-2" fill="none" stroke="#b8ffd4" stroke-width="1.3" stroke-linecap="round"/><circle cx="46" cy="29" r="1.1" fill="#d8ffe8"/></svg>';
+    }
+    if (theme === "orbit") {
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#03050c"/><ellipse cx="32" cy="34" rx="22" ry="8" fill="none" stroke="#38bdf8" stroke-width="1.2" transform="rotate(-16 32 34)"/><circle cx="15" cy="24" r="11" fill="#2c4e78" stroke="#f2fbff" stroke-width="1"/><circle cx="49" cy="24" r="11" fill="#2c4e78" stroke="#f2fbff" stroke-width="1"/><circle cx="15" cy="25" r="4.6" fill="#12243c"/><circle cx="49" cy="25" r="4.6" fill="#12243c"/><ellipse cx="32" cy="33" rx="17" ry="15.5" fill="#4576a4" stroke="#c5e7f8" stroke-width="1.2"/><circle cx="27.2" cy="28.6" r="1.2" fill="#100c0a"/><circle cx="36.8" cy="28.6" r="1.2" fill="#100c0a"/><path d="M32 27.4c2.2 0 3.2 2.1 3.3 4.4 3.8.6 6.6 3.1 6.6 6.6 0 4-4.2 6.8-9.9 6.8s-9.9-2.8-9.9-6.8c0-3.5 2.8-6 6.6-6.6.1-2.3 1.1-4.4 3.3-4.4z" fill="#1a100c" stroke="#9ad8f5" stroke-width="1"/><rect x="25" y="49" width="14" height="9" fill="#081428" stroke="#38bdf8" stroke-width="1"/><circle cx="16" cy="16" r="1.6" fill="#e8f7ff"/><circle cx="49" cy="44" r="1.5" fill="#38bdf8"/></svg>';
+    }
+    if (theme === "copper") {
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#070c09"/><path d="M8 54q24-6 48-1" fill="none" stroke="#d9863e" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="24" r="11" fill="#6d5c44" stroke="#f6e2c4" stroke-width="1"/><circle cx="49" cy="24" r="11" fill="#6d5c44" stroke="#f6e2c4" stroke-width="1"/><circle cx="15" cy="25" r="4.6" fill="#2c241c"/><circle cx="49" cy="25" r="4.6" fill="#2c241c"/><ellipse cx="32" cy="33" rx="17" ry="15.5" fill="#927a58" stroke="#e0b070" stroke-width="1.3"/><circle cx="27.2" cy="28.6" r="1.2" fill="#140e0a"/><circle cx="36.8" cy="28.6" r="1.2" fill="#140e0a"/><path d="M32 27.4c2.2 0 3.2 2.1 3.3 4.4 3.8.6 6.6 3.1 6.6 6.6 0 4-4.2 6.8-9.9 6.8s-9.9-2.8-9.9-6.8c0-3.5 2.8-6 6.6-6.6.1-2.3 1.1-4.4 3.3-4.4z" fill="#1a100c" stroke="#fbbf24" stroke-width="1"/><circle cx="29.2" cy="36.6" r="1" fill="#f59e0b"/><circle cx="32" cy="36.6" r="1" fill="#f59e0b"/><circle cx="34.8" cy="36.6" r="1" fill="#f59e0b"/></svg>';
+    }
+    if (theme === "tensorfold") {
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#06060d"/><polygon points="6,36 16,32 18,42 8,42" fill="#2dd4bf"/><polygon points="16,32 26,34 24,44 18,42" fill="#14b8a6"/><polygon points="24,44 30,28 36,40 28,50" fill="#7c6cf0"/><polygon points="30,28 28,12 34,22 34,32" fill="#5eead4"/><polygon points="34,22 40,12 40,26 34,32" fill="#99f6e4"/><polygon points="34,32 48,28 44,36 34,36" fill="#fb923c"/><polygon points="28,48 38,46 36,56 26,54" fill="#8b7cf6"/><polygon points="26,54 42,52 38,60 24,58" fill="#5eead4"/><polygon points="38,52 54,48 50,56 36,58" fill="#2dd4bf"/><polygon points="32,38 38,36 36,44 30,44" fill="#f0a36b"/></svg>';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#05070a"/><path d="M3 34c8 0 14-1 19-2 4-3 8-7 13-10 1 3 1 5 2 7 1-3 3-6 5-8 1 3 2 6 2 8 4 1 7 2 9 4 1 1 0 2-2 3-3 0-5 1-7 2 1 2 1 3-1 3-3 0-5-1-7 0-3 1-7 1-11 0-2 2-5 2-8 1 0 2-1 3-3 3-2 0-3-1-2-3-5 0-10 0-14-1-1 0-1-2 1-2 2-1 5-1 7-2-3 0-6 0-8-1z" fill="none" stroke="#34ffc3" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 45c9 3 19 3 29-2" fill="none" stroke="#16d29b" stroke-width="1.2" stroke-linecap="round"/><text x="18" y="60" font-family="ui-monospace, monospace" font-size="6" fill="#16d29b">AU/SIE</text></svg>';
+  }
+
+  function faviconSvg(theme, variant) {
+    if (variant === "animal") return animalFavicon(theme);
     if (theme === "phosphor") {
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#030805"/><path d="M38 10 L40 16 L44 20 L49 26 L52 32 L50 38 L47 43 L41 47 L36 46 L32 45 L28 44 L24 43 L18 41 L14 40 L12 36 L12 30 L14 24 L18 20 L24 16 L30 13 L34 14 L36 16 L37 13 Z" fill="none" stroke="#54ff8f" stroke-width="1.8" stroke-linejoin="round"/><path d="M41 48 L44 49 L47 48 L46 53 L43 55 L41 52 Z" fill="none" stroke="#2fd16a" stroke-width="1.4"/><path d="M16 28 H48 M16 34 H48 M16 40 H46" stroke="#54ff8f" stroke-opacity="0.35" stroke-width="0.8"/></svg>';
     }

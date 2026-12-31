@@ -898,6 +898,20 @@
     return document.documentElement.getAttribute("data-theme") || "phosphor";
   }
 
+  function animalOn() {
+    return global.AusieLogoPick && AusieLogoPick.isAnimal() && global.AusieAnimalLogos;
+  }
+
+  function drawFor(theme) {
+    if (animalOn() && AusieAnimalLogos.draw[theme]) return AusieAnimalLogos.draw[theme];
+    return DRAW[theme] || DRAW.phosphor;
+  }
+
+  function idleFor(theme) {
+    if (animalOn() && AusieAnimalLogos.idle[theme] != null) return AusieAnimalLogos.idle[theme];
+    return IDLE[theme] || 0;
+  }
+
   function mountCanvas(canvas) {
     var slot = canvas.getAttribute("data-logo") || "hero";
     var compact = slot !== "hero";
@@ -905,7 +919,7 @@
     if (!ctx) return;
 
     var wrap = canvas.parentElement || canvas;
-    var state = { hovered: false, mouseX: 0, mouseY: 0, progress: IDLE[currentTheme()] || 0, pulse: 0 };
+    var state = { hovered: false, mouseX: 0, mouseY: 0, progress: idleFor(currentTheme()), pulse: 0 };
     var pinned = false;
     var pointerHover = false;
     var focused = false;
@@ -934,7 +948,7 @@
 
     function paint(now) {
       var theme = currentTheme();
-      var draw = DRAW[theme] || DRAW.phosphor;
+      var draw = drawFor(theme);
       var t = now / 1000;
       if (reduced) {
         state.progress = 1;
@@ -955,7 +969,7 @@
       }
       var dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      var idle = IDLE[currentTheme()] || 0;
+      var idle = idleFor(currentTheme());
       var target = state.hovered ? 1 : idle;
       var speed = state.hovered ? 3.8 : 2.8;
       state.progress = clamp(state.progress + (target - state.progress) * Math.min(1, dt * speed), 0, 1);
@@ -1062,6 +1076,8 @@
 
     instances.push({
       refresh: function () {
+        state.progress = idleFor(currentTheme());
+        state.pulse = 0;
         resize();
         syncRun();
         if (!running) paint(performance.now());

@@ -33,7 +33,8 @@
   function setFavicon(theme) {
     var link = document.getElementById("favicon");
     if (!link) return;
-    var svg = window.AusieLogos && AusieLogos.faviconSvg(theme);
+    var variant = window.AusieLogoPick ? AusieLogoPick.variant() : "classic";
+    var svg = window.AusieLogos && AusieLogos.faviconSvg(theme, variant);
     if (!svg) return;
     link.href = "data:image/svg+xml," + encodeURIComponent(svg);
   }
@@ -54,7 +55,12 @@
 
   function apply(theme, save) {
     if (!allowed(theme)) theme = "phosphor";
+    var prev = document.documentElement.getAttribute("data-theme");
     document.documentElement.setAttribute("data-theme", theme);
+    if (window.AusieLogoPick) {
+      if (save && prev && prev !== theme) AusieLogoPick.chooseFresh(theme);
+      else AusieLogoPick.choose(theme);
+    }
     setFavicon(theme);
     setMeta(theme);
     syncButtons(theme);
